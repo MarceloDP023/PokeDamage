@@ -3,6 +3,7 @@
   "name": "pokedamage",
   "version": "0.3.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
     "test": "node --test"
