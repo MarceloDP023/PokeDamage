@@ -1,9 +1,8 @@
 
 import { SituacionCombate } from './situacion_de_combate.ts';
 import { Movimiento, CategoriaMovimiento } from './movimiento.ts';
-import { calcularEfectividad } from './tipos.ts';
+import { Tipo, calcularEfectividad } from './tipos.ts';
 import { Clima } from './clima.ts';
-import { Tipo } from './tipos.ts';
 
 function calcularDanioBase(potencia: number, ataque: number, defensa: number): number {
     return Math.floor(Math.floor(22 * potencia * ataque / defensa) / 50) + 2;
@@ -34,8 +33,7 @@ export class ColeccionSituacionesCombate {
         return calcularDanioBase(movimiento.potencia, ataque, defensa);
     }
 
-    
-    calcularDanioFinal(id: string, movimiento: Movimiento): number {
+    calcularDanioFinal(id: string, movimiento: Movimiento, porcentaje = 100): number {
         const situacion = this.coleccionDeSituaciones.get(id);
         if (!situacion) throw new Error('La situación de combate no existe');
 
@@ -48,7 +46,7 @@ export class ColeccionSituacionesCombate {
         if (efectividad === 0) return 0;
 
         const stab = movimiento.tipoMov === atacante.tipo_1 ||
-                    movimiento.tipoMov === atacante.tipo_2 ? 1.5 : 1;
+                     movimiento.tipoMov === atacante.tipo_2 ? 1.5 : 1;
 
         let clima = 1;
         if (movimiento.tipoMov === Tipo.fuego) {
@@ -59,6 +57,7 @@ export class ColeccionSituacionesCombate {
 
         let danio = this.calcularDanioBase(id, movimiento);
         danio = Math.ceil(danio * clima - 0.5);
+        danio = Math.floor(danio * porcentaje / 100);
         danio = Math.ceil(danio * stab - 0.5);
         danio = Math.floor(danio * efectividad);
 
@@ -69,9 +68,14 @@ export class ColeccionSituacionesCombate {
         return danio;
     }
 
-
-
+    calcularRangoDanio(id: string, movimiento: Movimiento): { minimo: number; maximo: number } {
+        return {
+            minimo: this.calcularDanioFinal(id, movimiento, 85),
+            maximo: this.calcularDanioFinal(id, movimiento, 100)
+        };
+    }
 }
+
 
 
 
