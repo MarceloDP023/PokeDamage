@@ -92,7 +92,7 @@ Para ejecutar los tests del proyecto se utiliza:
 npm run test
 ```
 
-Esta tarea ejecuta `node --test`, encargado de ejecutar los tests automatizados del proyecto.
+Esta tarea ejecuta `node --experimental-transform-types --test`, encargado de ejecutar los tests automatizados del proyecto.
 
 
 ## Planificación
