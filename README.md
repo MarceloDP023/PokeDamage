@@ -114,20 +114,6 @@ organizados en milestones.
 
 [Obtención de los Datos](datos/datos.md)
 
-## Automatización
-
-La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
-
-Las tareas del proyecto se definen en `package.json`.
-
-Para comprobar que el código TypeScript existente es correcto se utiliza:
-
-```bash
-npm run check
-```
-
-Esta tarea ejecuta `tsc --noEmit`, comprobando el código fuente sin generar archivos JavaScript ni ejecutar tests.
-
 ### Instalación de Node.js y npm
 
 En Linux, utilizamos **nvm** para facilitar la instalación y gestión de versiones de Node.js.
