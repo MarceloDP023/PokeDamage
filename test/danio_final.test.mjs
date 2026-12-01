@@ -38,9 +38,21 @@ function calcularDanio(
     return coleccion.calcularDanioFinal('combate1', movimiento);
 }
 
+
 test('Aumenta el daño cuando se aplica STAB', () => {
-    assert.equal(calcularDanio(Tipo.fuego, Tipo.agua, Tipo.normal), 64);
+    const conSTAB = calcularDanio(
+        Tipo.fuego, Tipo.agua, Tipo.fuego, Clima.neutral
+    );
+
+    const sinSTAB = calcularDanio(
+        Tipo.lucha, Tipo.agua, Tipo.fuego, Clima.neutral
+    );
+
+    assert.equal(conSTAB, 32);
+    assert.equal(sinSTAB, 21);
+    assert.ok(conSTAB > sinSTAB);
 });
+
 
 test('El daño aumenta con STAB, efectividad y clima soleado', () => {
     assert.equal(calcularDanio(Tipo.fuego, Tipo.planta, Tipo.fuego), 192);
