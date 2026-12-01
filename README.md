@@ -94,7 +94,6 @@ npm run test
 
 Esta tarea ejecuta `node --experimental-transform-types --test`, encargado de ejecutar los tests automatizados del proyecto.
 
-
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
