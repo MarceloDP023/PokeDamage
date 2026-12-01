@@ -31,12 +31,12 @@ test('HU001: Infernape contra Rhyperior con cuatro efectividades', () => {
     const coleccion = new ColeccionSituacionesCombate();
     coleccion.agregarSituacion(
         'combate1',
-        new SituacionCombate(infernape, rhyperior, Clima.soleado)
+        new SituacionCombate(infernape, rhyperior, Clima.neutral)
     );
 
     const casos = [
         ['thunder-punch', Tipo.electrico, { minimo: 0, maximo: 0 }],
-        ['fire-punch', Tipo.fuego, { minimo: 27, maximo: 32 }],
+        ['fire-punch', Tipo.fuego, { minimo: 18, maximo: 21 }],
         ['shadow-claw', Tipo.fantasma, { minimo: 22, maximo: 27 }],
         ['close-combat', Tipo.lucha, { minimo: 114, maximo: 134 }]
     ];
