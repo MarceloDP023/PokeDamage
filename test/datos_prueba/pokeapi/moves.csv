@@ -1,0 +1,5 @@
+id,identifier,generation_id,type_id,power,pp,accuracy,priority,target_id,damage_class_id,effect_id,effect_chance,contest_type_id,contest_effect_id,super_contest_effect_id
+7,fire-punch,1,10,75,15,100,0,10,2,5,10,2,1,17
+9,thunder-punch,1,13,75,15,100,0,10,2,7,10,1,1,17
+370,close-combat,4,2,120,5,100,0,10,2,230,100,4,,22
+421,shadow-claw,4,8,70,15,100,0,10,2,44,,3,,17
