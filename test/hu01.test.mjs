@@ -1,50 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
 
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { obtenerEstadisticasBase, obtenerMovimiento } from '../src/datos/datos_pokemon.ts';
-import { Pokemon } from '../src/modelo/pokemon.ts';
-import { Naturaleza } from '../src/modelo/naturaleza.ts';
-import { Tipo } from '../src/modelo/tipos.ts';
-import { Clima } from '../src/modelo/clima.ts';
-import { SituacionCombate } from '../src/modelo/situacion_de_combate.ts';
-import { ColeccionSituacionesCombate } from '../src/modelo/coleccion_situaciones_combate.ts';
+import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
+import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
 
-const sp = {
-    vida: 0, ataque: 0, defensa: 0,
-    ataque_especial: 0, defensa_especial: 0, velocidad: 0
-};
+cargarPokedex("test/datos_prueba/pokeapi");
 
-function crearPokemon(nombre, tipo1, tipo2) {
-    const e = obtenerEstadisticasBase(nombre);
+test("HU001: Calcula el rango de daño de Infernape contra Rhyperior", () => {
+  const coleccion = new ColeccionSituacionesCombate();
 
-    return new Pokemon(
-        e.vida, e.ataque, e.ataque_especial,
-        e.defensa, e.defensa_especial, e.velocidad,
-        tipo1, tipo2, false, [], Naturaleza.fuerte, sp
-    );
-}
+  // Puño Trueno: inmunidad
+  coleccion.registrarSituacion("combate1", 392, 464, 9);
 
-test('HU001: Infernape contra Rhyperior con cuatro efectividades', () => {
-    const infernape = crearPokemon('infernape', Tipo.fuego, Tipo.lucha);
-    const rhyperior = crearPokemon('rhyperior', Tipo.tierra, Tipo.roca);
+  assert.deepEqual(coleccion.calcularRangoDanio("combate1"), {
+    minimo: 0,
+    maximo: 0,
+  });
 
-    const coleccion = new ColeccionSituacionesCombate();
-    coleccion.agregarSituacion(
-        'combate1',
-        new SituacionCombate(infernape, rhyperior, Clima.neutral)
-    );
+  // Puño Fuego: poco eficaz
+  coleccion.registrarSituacion("combate2", 392, 464, 7);
 
-    const casos = [
-        ['thunder-punch', Tipo.electrico, { minimo: 0, maximo: 0 }],
-        ['fire-punch', Tipo.fuego, { minimo: 18, maximo: 21 }],
-        ['shadow-claw', Tipo.fantasma, { minimo: 22, maximo: 27 }],
-        ['close-combat', Tipo.lucha, { minimo: 114, maximo: 134 }]
-    ];
+  assert.deepEqual(coleccion.calcularRangoDanio("combate2"), {
+    minimo: 18,
+    maximo: 21,
+  });
 
-    for (const [nombre, tipo, esperado] of casos) {
-        const movimiento = obtenerMovimiento(nombre, tipo);
-        const resultado = coleccion.calcularRangoDanio('combate1', movimiento);
+  // Garra Umbría: efectividad neutra
+  coleccion.registrarSituacion("combate3", 392, 464, 421);
 
-        assert.deepEqual(resultado, esperado, `Movimiento: ${nombre}`);
-    }
+  assert.deepEqual(coleccion.calcularRangoDanio("combate3"), {
+    minimo: 22,
+    maximo: 27,
+  });
+
+  // A Bocajarro: supereficaz
+  coleccion.registrarSituacion("combate4", 392, 464, 370);
+
+  assert.deepEqual(coleccion.calcularRangoDanio("combate4"), {
+    minimo: 114,
+    maximo: 134,
+  });
 });
