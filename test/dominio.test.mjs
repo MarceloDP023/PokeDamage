@@ -2,13 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
-import { Pokedex } from "../src/modelo/pokedex.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
 import { Naturaleza } from "../src/modelo/naturaleza.ts";
 import { Tipo } from "../src/modelo/tipos.ts";
 import { Clima } from "../src/modelo/clima.ts";
 
-cargarPokedex("test/datos_prueba/pokeapi");
+const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
 const configuracionBasica = {
   naturaleza: Naturaleza.fuerte,
@@ -24,7 +23,7 @@ const configuracionBasica = {
 };
 
 test("Pokedex contiene los datos de referencia de Infernape", () => {
-  const pokemon = Pokedex.obtenerPokemon(392);
+  const pokemon = pokedex.obtenerPokemon(392);
 
   assert.equal(pokemon.ataque, 104);
   assert.equal(pokemon.tipo_1, Tipo.fuego);
@@ -32,19 +31,19 @@ test("Pokedex contiene los datos de referencia de Infernape", () => {
 });
 
 test("Infernape puede aprender A Bocajarro", () => {
-  assert.equal(Pokedex.puedeAprenderMovimiento(392, 370), true);
+  assert.equal(pokedex.puedeAprenderMovimiento(392, 370), true);
 });
 
 test("Rechaza un Pokémon inexistente", () => {
-  assert.throws(() => Pokedex.obtenerPokemon(-1));
+  assert.throws(() => pokedex.obtenerPokemon(-1));
 });
 
 test("Rechaza un movimiento inexistente", () => {
-  assert.throws(() => Pokedex.obtenerMovimiento(-1));
+  assert.throws(() => pokedex.obtenerMovimiento(-1));
 });
 
 test("Rechaza una situación duplicada", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 370);
 
@@ -52,13 +51,13 @@ test("Rechaza una situación duplicada", () => {
 });
 
 test("Rechaza el cálculo de una situación inexistente", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   assert.throws(() => coleccion.calcularRangoDanio("inexistente"));
 });
 
 test("Rechaza más de 32 SP en una estadística", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 370);
 
@@ -77,7 +76,7 @@ test("Rechaza más de 32 SP en una estadística", () => {
 });
 
 test("Rechaza más de 66 SP en total", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 370);
 
@@ -98,7 +97,7 @@ test("Rechaza más de 66 SP en total", () => {
 });
 
 test("Los puntos de entrenamiento modifican el daño", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 370);
 
@@ -117,7 +116,7 @@ test("Los puntos de entrenamiento modifican el daño", () => {
 });
 
 test("La naturaleza modifica el daño", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 370);
 
@@ -133,7 +132,7 @@ test("La naturaleza modifica el daño", () => {
 });
 
 test("El clima soleado aumenta el daño de fuego", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 7, Clima.soleado);
 
@@ -144,7 +143,7 @@ test("El clima soleado aumenta el daño de fuego", () => {
 });
 
 test("El clima lluvioso reduce el daño de fuego", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 392, 464, 7, Clima.lluvioso);
 
@@ -155,7 +154,7 @@ test("El clima lluvioso reduce el daño de fuego", () => {
 });
 
 test("La quemadura reduce el daño físico", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   coleccion.registrarSituacion("combate1", 464, 392, 9);
 
