@@ -1,81 +1,81 @@
-
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { Pokedex } from '../modelo/pokedex.ts';
-import { Tipo } from '../modelo/tipos.ts';
-import { CategoriaMovimiento } from '../modelo/movimiento.ts';
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Pokedex } from "../modelo/pokedex.ts";
+import { Tipo } from "../modelo/tipos.ts";
+import { CategoriaMovimiento } from "../modelo/movimiento.ts";
 
 function leerCSV(ruta: string, archivo: string): string[][] {
-    return readFileSync(join(ruta, archivo), 'utf8')
-        .trim()
-        .split(/\r?\n/)
-        .slice(1)
-        .map(linea => linea.split(','));
+  return readFileSync(join(ruta, archivo), "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((linea) => linea.split(","));
 }
 
-export function cargarPokedex(ruta: string): void {
-    const movimientos = leerCSV(ruta, 'moves.csv');
-    const pokemon = leerCSV(ruta, 'pokemon.csv');
-    const estadisticas = leerCSV(ruta, 'pokemon_stats.csv');
-    const tipos = leerCSV(ruta, 'pokemon_types.csv');
-    const aprendibles = leerCSV(ruta, 'pokemon_moves.csv');
+export function cargarPokedex(ruta: string): Pokedex {
+  const pokedex = new Pokedex();
 
-    for (const fila of movimientos) {
-        const categoria = Number(fila[9]);
+  const movimientos = leerCSV(ruta, "moves.csv");
+  const pokemon = leerCSV(ruta, "pokemon.csv");
+  const estadisticas = leerCSV(ruta, "pokemon_stats.csv");
+  const tipos = leerCSV(ruta, "pokemon_types.csv");
+  const aprendibles = leerCSV(ruta, "pokemon_moves.csv");
 
-        if (categoria !== 2 && categoria !== 3)
-            continue;
+  for (const fila of movimientos) {
+    const categoria = Number(fila[9]);
 
-        Pokedex.registrarMovimiento(
-            Number(fila[0]),
-            fila[1],
-            Number(fila[3]) as Tipo,
-            Number(fila[4]),
-            Number(fila[6]),
-            categoria === 2
-                ? CategoriaMovimiento.fisico
-                : CategoriaMovimiento.especial
-        );
-    }
+    if (categoria !== 2 && categoria !== 3) continue;
 
-    for (const fila of pokemon) {
-        const id = fila[0];
+    pokedex.registrarMovimiento(
+      Number(fila[0]),
+      fila[1],
+      Number(fila[3]) as Tipo,
+      Number(fila[4]),
+      Number(fila[6]),
+      categoria === 2
+        ? CategoriaMovimiento.fisico
+        : CategoriaMovimiento.especial,
+    );
+  }
 
-        const stats = estadisticas.filter(f => f[0] === id);
+  for (const fila of pokemon) {
+    const id = fila[0];
 
-        const valor = (statId: number): number => {
-            const dato = stats.find(f => Number(f[1]) === statId);
+    const stats = estadisticas.filter((f) => f[0] === id);
 
-            if (!dato)
-                throw new Error(`Estadística ${statId} no encontrada`);
+    const valor = (statId: number): number => {
+      const dato = stats.find((f) => Number(f[1]) === statId);
 
-            return Number(dato[2]);
-        };
+      if (!dato) throw new Error(`Estadística ${statId} no encontrada`);
 
-        const tiposPokemon = tipos
-            .filter(f => f[0] === id)
-            .sort((a, b) => Number(a[2]) - Number(b[2]))
-            .map(f => Number(f[1]) as Tipo);
+      return Number(dato[2]);
+    };
 
-        const movimientosPokemon = [...new Set(
-            aprendibles
-                .filter(f => f[0] === id)
-                .map(f => Number(f[2]))
-        )];
+    const tiposPokemon = tipos
+      .filter((f) => f[0] === id)
+      .sort((a, b) => Number(a[2]) - Number(b[2]))
+      .map((f) => Number(f[1]) as Tipo);
 
-        Pokedex.registrarPokemon(
-            Number(id),
-            fila[1],
-            valor(1),
-            valor(2),
-            valor(4),
-            valor(3),
-            valor(5),
-            valor(6),
-            tiposPokemon[0],
-            tiposPokemon[1],
-            movimientosPokemon
-        );
-    }
+    const movimientosPokemon = [
+      ...new Set(
+        aprendibles.filter((f) => f[0] === id).map((f) => Number(f[2])),
+      ),
+    ];
+
+    pokedex.registrarPokemon(
+      Number(id),
+      fila[1],
+      valor(1),
+      valor(2),
+      valor(4),
+      valor(3),
+      valor(5),
+      valor(6),
+      tiposPokemon[0],
+      tiposPokemon[1],
+      movimientosPokemon,
+    );
+  }
+
+  return pokedex;
 }
-
