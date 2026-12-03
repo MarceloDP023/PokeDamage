@@ -3,12 +3,10 @@ import { Movimiento, CategoriaMovimiento } from "./movimiento.ts";
 import { Tipo } from "./tipos.ts";
 
 export class Pokedex {
-  private static readonly pokemon = new Map<number, Pokemon>();
-  private static readonly movimientos = new Map<number, Movimiento>();
+  private readonly pokemon = new Map<number, Pokemon>();
+  private readonly movimientos = new Map<number, Movimiento>();
 
-  private constructor() {}
-
-  static registrarMovimiento(
+  registrarMovimiento(
     id: number,
     nombre: string,
     tipo: Tipo,
@@ -25,7 +23,7 @@ export class Pokedex {
     );
   }
 
-  static registrarPokemon(
+  registrarPokemon(
     id: number,
     nombre: string,
     vida: number,
@@ -61,7 +59,7 @@ export class Pokedex {
     );
   }
 
-  static obtenerPokemon(id: number): Pokemon {
+  obtenerPokemon(id: number): Pokemon {
     const pokemon = this.pokemon.get(id);
 
     if (!pokemon) throw new Error("El Pokémon no está registrado");
@@ -69,7 +67,7 @@ export class Pokedex {
     return pokemon;
   }
 
-  static obtenerMovimiento(id: number): Movimiento {
+  obtenerMovimiento(id: number): Movimiento {
     const movimiento = this.movimientos.get(id);
 
     if (!movimiento) throw new Error("El movimiento no está registrado");
@@ -77,10 +75,7 @@ export class Pokedex {
     return movimiento;
   }
 
-  static puedeAprenderMovimiento(
-    idPokemon: number,
-    idMovimiento: number,
-  ): boolean {
+  puedeAprenderMovimiento(idPokemon: number, idMovimiento: number): boolean {
     return this.obtenerPokemon(idPokemon).movimientos.includes(idMovimiento);
   }
 }
