@@ -9,6 +9,38 @@ import {
   multiplicadorNaturaleza,
 } from "./naturaleza.ts";
 
+// Restricciones de los puntos de entrenamiento
+const SP_MINIMOS = 0;
+const SP_MAXIMOS = 32;
+const SP_TOTALES_MAXIMOS = 66;
+
+// Cálculo de estadísticas
+const BONIFICACION_ESTADISTICA = 20;
+
+// Fórmula de daño base
+const NIVEL_POKEMON = 50;
+const FACTOR_NIVEL = 2;
+const DIVISOR_NIVEL = 5;
+const BONIFICACION_NIVEL = 2;
+const DIVISOR_DANIO = 50;
+const BONIFICACION_DANIO = 2;
+
+// Modificadores del daño
+const MULTIPLICADOR_NEUTRO = 1;
+const MULTIPLICADOR_STAB = 1.5;
+const MULTIPLICADOR_CLIMA_FAVORABLE = 1.5;
+const MULTIPLICADOR_CLIMA_DESFAVORABLE = 0.5;
+const MULTIPLICADOR_QUEMADURA = 0.5;
+const EFECTIVIDAD_INMUNE = 0;
+
+// Factor aleatorio
+const PORCENTAJE_MINIMO_DANIO = 85;
+const PORCENTAJE_MAXIMO_DANIO = 100;
+const PORCENTAJE_TOTAL = 100;
+
+// Redondeo de Pokémon
+const AJUSTE_REDONDEO = 0.5;
+
 type PuntosEntrenamiento = {
   vida: number;
   ataque: number;
@@ -27,12 +59,12 @@ type ConfiguracionPokemon = {
 const configuracionBasica: ConfiguracionPokemon = {
   naturaleza: Naturaleza.fuerte,
   sp: {
-    vida: 0,
-    ataque: 0,
-    ataque_especial: 0,
-    defensa: 0,
-    defensa_especial: 0,
-    velocidad: 0,
+    vida: SP_MINIMOS,
+    ataque: SP_MINIMOS,
+    ataque_especial: SP_MINIMOS,
+    defensa: SP_MINIMOS,
+    defensa_especial: SP_MINIMOS,
+    velocidad: SP_MINIMOS,
   },
   quemado: false,
 };
@@ -75,11 +107,17 @@ export class ColeccionSituacionesCombate {
     const puntos = Object.values(sp);
 
     if (
-      puntos.some((p) => !Number.isInteger(p) || p < 0 || p > 32) ||
-      puntos.reduce((total, p) => total + p, 0) > 66
+      puntos.some(
+        (p) => !Number.isInteger(p) || p < SP_MINIMOS || p > SP_MAXIMOS,
+      ) ||
+      puntos.reduce((total, p) => total + p, 0) > SP_TOTALES_MAXIMOS
     ) {
       throw new RangeError("Distribución de puntos de entrenamiento no válida");
     }
+  }
+
+  private redondearDanio(valor: number): number {
+    return Math.ceil(valor - AJUSTE_REDONDEO);
   }
 
   private calcularEstadistica(
@@ -89,7 +127,8 @@ export class ColeccionSituacionesCombate {
     estadistica: Estadistica,
   ): number {
     return Math.floor(
-      (base + sp + 20) * multiplicadorNaturaleza(naturaleza, estadistica),
+      (base + sp + BONIFICACION_ESTADISTICA) *
+        multiplicadorNaturaleza(naturaleza, estadistica),
     );
   }
 
@@ -122,10 +161,15 @@ export class ColeccionSituacionesCombate {
       esFisico ? Estadistica.defensa : Estadistica.defensa_especial,
     );
 
+    const factorNivel =
+      Math.floor((FACTOR_NIVEL * NIVEL_POKEMON) / DIVISOR_NIVEL) +
+      BONIFICACION_NIVEL;
+
     return (
       Math.floor(
-        Math.floor((22 * movimiento.potencia * ataque) / defensa) / 50,
-      ) + 2
+        Math.floor((factorNivel * movimiento.potencia * ataque) / defensa) /
+          DIVISOR_DANIO,
+      ) + BONIFICACION_DANIO
     );
   }
 
@@ -145,33 +189,42 @@ export class ColeccionSituacionesCombate {
       defensor.tipo_2,
     );
 
-    if (efectividad === 0) return 0;
+    if (efectividad === EFECTIVIDAD_INMUNE) return 0;
 
     const stab =
       movimiento.tipoMov === atacante.tipo_1 ||
       movimiento.tipoMov === atacante.tipo_2
-        ? 1.5
-        : 1;
+        ? MULTIPLICADOR_STAB
+        : MULTIPLICADOR_NEUTRO;
 
-    let clima = 1;
+    let clima = MULTIPLICADOR_NEUTRO;
 
     if (situacion.clima === Clima.soleado) {
-      if (movimiento.tipoMov === Tipo.fuego) clima = 1.5;
-      if (movimiento.tipoMov === Tipo.agua) clima = 0.5;
+      if (movimiento.tipoMov === Tipo.fuego)
+        clima = MULTIPLICADOR_CLIMA_FAVORABLE;
+
+      if (movimiento.tipoMov === Tipo.agua)
+        clima = MULTIPLICADOR_CLIMA_DESFAVORABLE;
     } else if (situacion.clima === Clima.lluvioso) {
-      if (movimiento.tipoMov === Tipo.fuego) clima = 0.5;
-      if (movimiento.tipoMov === Tipo.agua) clima = 1.5;
+      if (movimiento.tipoMov === Tipo.fuego)
+        clima = MULTIPLICADOR_CLIMA_DESFAVORABLE;
+
+      if (movimiento.tipoMov === Tipo.agua)
+        clima = MULTIPLICADOR_CLIMA_FAVORABLE;
     }
 
     let danio = danioBase;
 
-    danio = Math.ceil(danio * clima - 0.5);
-    danio = Math.floor((danio * porcentaje) / 100);
-    danio = Math.ceil(danio * stab - 0.5);
+    danio = this.redondearDanio(danio * clima);
+
+    danio = Math.floor((danio * porcentaje) / PORCENTAJE_TOTAL);
+
+    danio = this.redondearDanio(danio * stab);
+
     danio = Math.floor(danio * efectividad);
 
     if (quemado && movimiento.categoria === CategoriaMovimiento.fisico) {
-      danio = Math.floor(danio * 0.5);
+      danio = Math.floor(danio * MULTIPLICADOR_QUEMADURA);
     }
 
     return danio;
@@ -197,13 +250,13 @@ export class ColeccionSituacionesCombate {
       minimo: this.calcularDanioFinal(
         situacion,
         danioBase,
-        85,
+        PORCENTAJE_MINIMO_DANIO,
         configuracionAtacante.quemado,
       ),
       maximo: this.calcularDanioFinal(
         situacion,
         danioBase,
-        100,
+        PORCENTAJE_MAXIMO_DANIO,
         configuracionAtacante.quemado,
       ),
     };
