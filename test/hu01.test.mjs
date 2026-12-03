@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
 
-cargarPokedex("test/datos_prueba/pokeapi");
+const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
 test("HU001: Calcula el rango de daño de Infernape contra Rhyperior", () => {
-  const coleccion = new ColeccionSituacionesCombate();
+  const coleccion = new ColeccionSituacionesCombate(pokedex);
 
   // Puño Trueno: inmunidad
   coleccion.registrarSituacion("combate1", 392, 464, 9);
