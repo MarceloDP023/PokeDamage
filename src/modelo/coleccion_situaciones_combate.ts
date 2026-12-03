@@ -72,6 +72,8 @@ const configuracionBasica: ConfiguracionPokemon = {
 export class ColeccionSituacionesCombate {
   private readonly coleccionDeSituaciones = new Map<string, SituacionCombate>();
 
+  constructor(private readonly pokedex: Pokedex) {}
+
   registrarSituacion(
     id: string,
     idAtacante: number,
@@ -82,11 +84,11 @@ export class ColeccionSituacionesCombate {
     if (this.coleccionDeSituaciones.has(id))
       throw new Error("La situación ya está registrada");
 
-    const atacante = Pokedex.obtenerPokemon(idAtacante);
-    const defensor = Pokedex.obtenerPokemon(idDefensor);
-    const movimiento = Pokedex.obtenerMovimiento(idMovimiento);
+    const atacante = this.pokedex.obtenerPokemon(idAtacante);
+    const defensor = this.pokedex.obtenerPokemon(idDefensor);
+    const movimiento = this.pokedex.obtenerMovimiento(idMovimiento);
 
-    if (!Pokedex.puedeAprenderMovimiento(idAtacante, idMovimiento))
+    if (!this.pokedex.puedeAprenderMovimiento(idAtacante, idMovimiento))
       throw new Error("El atacante no puede aprender ese movimiento");
 
     this.coleccionDeSituaciones.set(
