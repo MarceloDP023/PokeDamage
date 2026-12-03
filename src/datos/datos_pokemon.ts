@@ -4,41 +4,12 @@ import { Pokedex } from "../modelo/pokedex.ts";
 import { Tipo } from "../modelo/tipos.ts";
 import { CategoriaMovimiento } from "../modelo/movimiento.ts";
 
-const tiposPokeAPI: Tipo[] = [
-  Tipo.normal,
-  Tipo.lucha,
-  Tipo.volador,
-  Tipo.veneno,
-  Tipo.tierra,
-  Tipo.roca,
-  Tipo.bicho,
-  Tipo.fantasma,
-  Tipo.acero,
-  Tipo.fuego,
-  Tipo.agua,
-  Tipo.planta,
-  Tipo.electrico,
-  Tipo.psiquico,
-  Tipo.hielo,
-  Tipo.dragon,
-  Tipo.siniestro,
-  Tipo.hada,
-];
-
 function leerCSV(ruta: string, archivo: string): string[][] {
   return readFileSync(join(ruta, archivo), "utf8")
     .trim()
     .split(/\r?\n/)
     .slice(1)
     .map((linea) => linea.split(","));
-}
-
-function obtenerTipo(id: number): Tipo {
-  const tipo = tiposPokeAPI[id - 1];
-
-  if (tipo === undefined) throw new Error(`Tipo desconocido: ${id}`);
-
-  return tipo;
 }
 
 export function cargarPokedex(ruta: string): Pokedex {
@@ -58,7 +29,7 @@ export function cargarPokedex(ruta: string): Pokedex {
     pokedex.registrarMovimiento(
       Number(fila[0]),
       fila[1],
-      obtenerTipo(Number(fila[3])),
+      Number(fila[3]) as Tipo,
       Number(fila[4]),
       Number(fila[6]),
       categoria === 2
@@ -83,7 +54,7 @@ export function cargarPokedex(ruta: string): Pokedex {
     const tiposPokemon = tipos
       .filter((f) => f[0] === id)
       .sort((a, b) => Number(a[2]) - Number(b[2]))
-      .map((f) => obtenerTipo(Number(f[1])));
+      .map(f => Number(f[1]) as Tipo);
 
     const movimientosPokemon = [
       ...new Set(
