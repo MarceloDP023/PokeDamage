@@ -6,16 +6,27 @@ const destino = "test/datos_prueba/pokeapi";
 
 const pokemonIds = ["392", "464"]; // Infernape y Rhyperior
 
-const filtros = {
-  "pokemon.csv": (fila) => pokemonIds.includes(fila[0]),
-  "pokemon_stats.csv": (fila) => pokemonIds.includes(fila[0]),
-  "pokemon_types.csv": (fila) => pokemonIds.includes(fila[0]),
 
-  "moves.csv": (fila) =>
-    ["thunder-punch", "fire-punch", "shadow-claw", "close-combat"].includes(
-      fila[1],
-    ),
+const movimientosIds = ["7", "9", "370", "421"];
+
+const filtros = {
+    "pokemon.csv": (fila) =>
+        pokemonIds.includes(fila[0]),
+
+    "pokemon_stats.csv": (fila) =>
+        pokemonIds.includes(fila[0]),
+
+    "pokemon_types.csv": (fila) =>
+        pokemonIds.includes(fila[0]),
+
+    "moves.csv": (fila) =>
+        movimientosIds.includes(fila[0]),
+
+    "pokemon_moves.csv": (fila) =>
+        pokemonIds.includes(fila[0]) &&
+        movimientosIds.includes(fila[2]),
 };
+
 
 await mkdir(destino, { recursive: true });
 
