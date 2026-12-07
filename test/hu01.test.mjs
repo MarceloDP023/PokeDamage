@@ -1,4 +1,4 @@
-import test from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
@@ -6,38 +6,45 @@ import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones
 
 const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
-test("HU001: Calcula el rango de daño de Infernape contra Rhyperior", () => {
-  const coleccion = new ColeccionSituacionesCombate(pokedex);
+const INFERNAPE = 392;
+const RHYPERIOR = 464;
 
-  // Puño Trueno: inmunidad
-  coleccion.registrarSituacion("combate1", 392, 464, 9);
+describe("HU001: Infernape contra Rhyperior", () => {
+  const casos = [
+    {
+      nombre: "Puño Trueno: inmunidad",
+      movimiento: 9,
+      esperado: { minimo: 0, maximo: 0 },
+    },
+    {
+      nombre: "Puño Fuego: poco eficaz",
+      movimiento: 7,
+      esperado: { minimo: 18, maximo: 21 },
+    },
+    {
+      nombre: "Garra Umbría: efectividad neutra",
+      movimiento: 421,
+      esperado: { minimo: 22, maximo: 27 },
+    },
+    {
+      nombre: "A Bocajarro: supereficaz",
+      movimiento: 370,
+      esperado: { minimo: 114, maximo: 134 },
+    },
+  ];
 
-  assert.deepEqual(coleccion.calcularRangoDanio("combate1"), {
-    minimo: 0,
-    maximo: 0,
-  });
+  for (const caso of casos) {
+    test(caso.nombre, () => {
+      const coleccion = new ColeccionSituacionesCombate(pokedex);
 
-  // Puño Fuego: poco eficaz
-  coleccion.registrarSituacion("combate2", 392, 464, 7);
+      coleccion.registrarSituacion(
+        "combate1",
+        INFERNAPE,
+        RHYPERIOR,
+        caso.movimiento,
+      );
 
-  assert.deepEqual(coleccion.calcularRangoDanio("combate2"), {
-    minimo: 18,
-    maximo: 21,
-  });
-
-  // Garra Umbría: efectividad neutra
-  coleccion.registrarSituacion("combate3", 392, 464, 421);
-
-  assert.deepEqual(coleccion.calcularRangoDanio("combate3"), {
-    minimo: 22,
-    maximo: 27,
-  });
-
-  // A Bocajarro: supereficaz
-  coleccion.registrarSituacion("combate4", 392, 464, 370);
-
-  assert.deepEqual(coleccion.calcularRangoDanio("combate4"), {
-    minimo: 114,
-    maximo: 134,
-  });
+      assert.deepEqual(coleccion.calcularRangoDanio("combate1"), caso.esperado);
+    });
+  }
 });
