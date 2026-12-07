@@ -8,6 +8,7 @@ export enum CategoriaMovimiento {
 
 const MULTIPLICADOR_NEUTRO = 1;
 const MULTIPLICADOR_STAB = 1.5;
+const EFECTIVIDAD_INMUNE = 0;
 
 export class Movimiento {
   readonly id: number;
