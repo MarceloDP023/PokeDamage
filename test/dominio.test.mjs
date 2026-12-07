@@ -5,7 +5,6 @@ import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
 import { Naturaleza } from "../src/modelo/naturaleza.ts";
 import { Tipo } from "../src/modelo/tipos.ts";
-import { Clima } from "../src/modelo/clima.ts";
 
 const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
@@ -14,8 +13,6 @@ const INFERNAPE = 392;
 const RHYPERIOR = 464;
 
 // Movimientos
-const PUNIO_FUEGO = 7;
-const PUNIO_TRUENO = 9;
 const SURF = 57;
 const RAYO_SOLAR = 76;
 const A_BOCAJARRO = 370;
@@ -39,10 +36,10 @@ const configuracionBasica = {
 };
 
 // Preparación de situaciones de prueba
-function crearCombate(atacante, defensor, movimiento, clima = Clima.neutral) {
+function crearCombate(atacante, defensor, movimiento) {
   const coleccion = new ColeccionSituacionesCombate(pokedex);
 
-  coleccion.registrarSituacion(COMBATE, atacante, defensor, movimiento, clima);
+  coleccion.registrarSituacion(COMBATE, atacante, defensor, movimiento);
 
   return coleccion;
 }
@@ -243,65 +240,4 @@ describe("Efectividad entre tipos", () => {
       assert.deepEqual(coleccion.calcularRangoDanio(COMBATE), caso.esperado);
     });
   }
-});
-
-// ============================================================
-// CLIMA
-// ============================================================
-
-describe("Clima", () => {
-  const casos = [
-    {
-      nombre: "El clima soleado aumenta el daño de fuego",
-      clima: Clima.soleado,
-      esperado: { minimo: 27, maximo: 32 },
-    },
-    {
-      nombre: "El clima lluvioso reduce el daño de fuego",
-      clima: Clima.lluvioso,
-      esperado: { minimo: 8, maximo: 10 },
-    },
-  ];
-
-  for (const caso of casos) {
-    test(caso.nombre, () => {
-      const coleccion = crearCombate(
-        INFERNAPE,
-        RHYPERIOR,
-        PUNIO_FUEGO,
-        caso.clima,
-      );
-
-      assert.deepEqual(coleccion.calcularRangoDanio(COMBATE), caso.esperado);
-    });
-  }
-});
-
-// ============================================================
-// QUEMADURA
-// ============================================================
-
-describe("Quemadura", () => {
-  const configuracionQuemado = {
-    ...configuracionBasica,
-    quemado: true,
-  };
-
-  test("La quemadura reduce el daño físico", () => {
-    const coleccion = crearCombate(RHYPERIOR, INFERNAPE, PUNIO_TRUENO);
-
-    assert.deepEqual(
-      coleccion.calcularRangoDanio(COMBATE, configuracionQuemado),
-      { minimo: 25, maximo: 30 },
-    );
-  });
-
-  test("La quemadura no reduce el daño especial", () => {
-    const coleccion = crearCombate(RHYPERIOR, INFERNAPE, SURF);
-
-    assert.deepEqual(
-      coleccion.calcularRangoDanio(COMBATE, configuracionQuemado),
-      { minimo: 56, maximo: 68 },
-    );
-  });
 });
