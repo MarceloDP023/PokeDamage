@@ -9,22 +9,37 @@ la HU001, aplicando DDD.
 
 ## Milestone 1 — Lógica del problema
 
-Este milestone continuará vinculado a la [HU001] y partirá de la implementación
-obtenida en el milestone anterior.
+Este milestone estará vinculado a la [HU001] y partirá del modelo
+desarrollado en el milestone anterior.
 
-Se obtendrá un nuevo PMV interno incorporando la lógica mínima necesaria para
-avanzar en la resolución del problema descrito en la historia de usuario,
-utilizando como base el trabajo desarrollado previamente.
+El PMV permitirá calcular el rango de daño de un movimiento concreto
+sobre un Pokémon defensor, conocidas las configuraciones de ambos.
 
-La lógica incorporada se acompañará de tests automáticos que permitan comprobar
-su comportamiento.
+Se priorizará el desarrollo de `ColeccionSituacionesCombate`,
+encargada de aplicar la lógica de negocio, y de `Pokedex`,
+responsable de proporcionar los datos necesarios.
 
-Se considerará válido cuando los tests definidos se ejecuten automáticamente y
-permitan comprobar que el comportamiento incorporado responde a los casos
-desarrollados a partir de la HU001.
+Se tendrán en cuenta las estadísticas base, la naturaleza, los
+puntos de entrenamiento, la categoría del movimiento, la efectividad
+entre tipos, el STAB y la variación aleatoria del daño.
 
-Además, el proyecto dispondrá de herramientas que permitan automatizar las tareas habituales de desarrollo, comenzando por la comprobación de la sintaxis y compilación del código fuente.
+La reproducción completa de las condiciones externas de un combate
+queda fuera del alcance de este PMV y se abordará posteriormente
+como parte de la HU002.
 
+### Criterios de aceptación
+
+El PMV se considerará viable cuando:
+
+- Se pueda registrar una situación de combate utilizando datos reales.
+- Se obtenga el rango de daño esperado para movimientos con distintas
+  efectividades.
+- Se compruebe la influencia de la naturaleza y los SP sobre el daño.
+- Se rechacen situaciones y configuraciones no válidas.
+- Los tests puedan ejecutarse sin realizar peticiones a Internet.
+- Se superen las pruebas de `test/hu01.test.mjs` y
+  `test/dominio.test.mjs` mediante `npm run test`.
+- Se supere la comprobación estática mediante `npm run check`.
 
 ## Milestone 2 — Primera versión para uso externo
 
