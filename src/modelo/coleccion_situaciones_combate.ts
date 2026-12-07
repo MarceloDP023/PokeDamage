@@ -28,9 +28,6 @@ const BONIFICACION_DANIO = 2;
 // Modificadores del daño
 const MULTIPLICADOR_NEUTRO = 1;
 const MULTIPLICADOR_STAB = 1.5;
-const MULTIPLICADOR_CLIMA_FAVORABLE = 1.5;
-const MULTIPLICADOR_CLIMA_DESFAVORABLE = 0.5;
-const MULTIPLICADOR_QUEMADURA = 0.5;
 const EFECTIVIDAD_INMUNE = 0;
 
 // Factor aleatorio
@@ -53,7 +50,6 @@ type PuntosEntrenamiento = {
 type ConfiguracionPokemon = {
   naturaleza: Naturaleza;
   sp: PuntosEntrenamiento;
-  quemado: boolean;
 };
 
 const configuracionBasica: ConfiguracionPokemon = {
@@ -66,7 +62,6 @@ const configuracionBasica: ConfiguracionPokemon = {
     defensa_especial: SP_MINIMOS,
     velocidad: SP_MINIMOS,
   },
-  quemado: false,
 };
 
 export class ColeccionSituacionesCombate {
@@ -179,7 +174,6 @@ export class ColeccionSituacionesCombate {
     situacion: SituacionCombate,
     danioBase: number,
     porcentaje: number,
-    quemado: boolean,
   ): number {
     const atacante = situacion.pokemon_atacante;
     const defensor = situacion.pokemon_defensor;
@@ -199,35 +193,13 @@ export class ColeccionSituacionesCombate {
         ? MULTIPLICADOR_STAB
         : MULTIPLICADOR_NEUTRO;
 
-    let clima = MULTIPLICADOR_NEUTRO;
-
-    if (situacion.clima === Clima.soleado) {
-      if (movimiento.tipoMov === Tipo.fuego)
-        clima = MULTIPLICADOR_CLIMA_FAVORABLE;
-
-      if (movimiento.tipoMov === Tipo.agua)
-        clima = MULTIPLICADOR_CLIMA_DESFAVORABLE;
-    } else if (situacion.clima === Clima.lluvioso) {
-      if (movimiento.tipoMov === Tipo.fuego)
-        clima = MULTIPLICADOR_CLIMA_DESFAVORABLE;
-
-      if (movimiento.tipoMov === Tipo.agua)
-        clima = MULTIPLICADOR_CLIMA_FAVORABLE;
-    }
-
     let danio = danioBase;
-
-    danio = this.redondearDanio(danio * clima);
 
     danio = Math.floor((danio * porcentaje) / PORCENTAJE_TOTAL);
 
     danio = this.redondearDanio(danio * stab);
 
     danio = Math.floor(danio * efectividad);
-
-    if (quemado && movimiento.categoria === CategoriaMovimiento.fisico) {
-      danio = Math.floor(danio * MULTIPLICADOR_QUEMADURA);
-    }
 
     return danio;
   }
@@ -253,13 +225,11 @@ export class ColeccionSituacionesCombate {
         situacion,
         danioBase,
         PORCENTAJE_MINIMO_DANIO,
-        configuracionAtacante.quemado,
       ),
       maximo: this.calcularDanioFinal(
         situacion,
         danioBase,
         PORCENTAJE_MAXIMO_DANIO,
-        configuracionAtacante.quemado,
       ),
     };
   }
