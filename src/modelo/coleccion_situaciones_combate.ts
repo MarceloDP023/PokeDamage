@@ -1,21 +1,13 @@
 import { Pokedex } from "./pokedex.ts";
 import { SituacionCombate } from "./situacion_de_combate.ts";
 import { CategoriaMovimiento } from "./movimiento.ts";
-import { Tipo, calcularEfectividad } from "./tipos.ts";
+import { calcularEfectividad } from "./tipos.ts";
 import { Clima } from "./clima.ts";
-import {
-  Naturaleza,
-  Estadistica,
-  multiplicadorNaturaleza,
-} from "./naturaleza.ts";
-
+import { Naturaleza, Estadistica } from "./naturaleza.ts";
 // Restricciones de los puntos de entrenamiento
 const SP_MINIMOS = 0;
 const SP_MAXIMOS = 32;
 const SP_TOTALES_MAXIMOS = 66;
-
-// Cálculo de estadísticas
-const BONIFICACION_ESTADISTICA = 20;
 
 // Fórmula de daño base
 const NIVEL_POKEMON = 50;
@@ -24,11 +16,6 @@ const DIVISOR_NIVEL = 5;
 const BONIFICACION_NIVEL = 2;
 const DIVISOR_DANIO = 50;
 const BONIFICACION_DANIO = 2;
-
-// Modificadores del daño
-const MULTIPLICADOR_NEUTRO = 1;
-const MULTIPLICADOR_STAB = 1.5;
-const EFECTIVIDAD_INMUNE = 0;
 
 // Factor aleatorio
 const PORCENTAJE_MINIMO_DANIO = 85;
@@ -117,18 +104,6 @@ export class ColeccionSituacionesCombate {
     return Math.ceil(valor - AJUSTE_REDONDEO);
   }
 
-  private calcularEstadistica(
-    base: number,
-    sp: number,
-    naturaleza: Naturaleza,
-    estadistica: Estadistica,
-  ): number {
-    return Math.floor(
-      (base + sp + BONIFICACION_ESTADISTICA) *
-        multiplicadorNaturaleza(naturaleza, estadistica),
-    );
-  }
-
   private calcularDanioBase(
     situacion: SituacionCombate,
     configuracionAtacante: ConfiguracionPokemon,
@@ -140,22 +115,20 @@ export class ColeccionSituacionesCombate {
 
     const esFisico = movimiento.categoria === CategoriaMovimiento.fisico;
 
-    const ataque = this.calcularEstadistica(
-      esFisico ? atacante.ataque : atacante.ataque_especial,
+    const ataque = atacante.calcularEstadistica(
+      esFisico ? Estadistica.ataque : Estadistica.ataque_especial,
       esFisico
         ? configuracionAtacante.sp.ataque
         : configuracionAtacante.sp.ataque_especial,
       configuracionAtacante.naturaleza,
-      esFisico ? Estadistica.ataque : Estadistica.ataque_especial,
     );
 
-    const defensa = this.calcularEstadistica(
-      esFisico ? defensor.defensa : defensor.defensa_especial,
+    const defensa = defensor.calcularEstadistica(
+      esFisico ? Estadistica.defensa : Estadistica.defensa_especial,
       esFisico
         ? configuracionDefensor.sp.defensa
         : configuracionDefensor.sp.defensa_especial,
       configuracionDefensor.naturaleza,
-      esFisico ? Estadistica.defensa : Estadistica.defensa_especial,
     );
 
     const factorNivel =
@@ -175,33 +148,19 @@ export class ColeccionSituacionesCombate {
     danioBase: number,
     porcentaje: number,
   ): number {
-    const atacante = situacion.pokemon_atacante;
-    const defensor = situacion.pokemon_defensor;
     const movimiento = situacion.movimiento;
 
-    const efectividad = calcularEfectividad(
-      movimiento.tipoMov,
-      defensor.tipo_1,
-      defensor.tipo_2,
+    const efectividad = movimiento.calcularEfectividad(
+      situacion.pokemon_defensor,
     );
 
-    if (efectividad === EFECTIVIDAD_INMUNE) return 0;
+    const stab = movimiento.calcularSTAB(situacion.pokemon_atacante);
 
-    const stab =
-      movimiento.tipoMov === atacante.tipo_1 ||
-      movimiento.tipoMov === atacante.tipo_2
-        ? MULTIPLICADOR_STAB
-        : MULTIPLICADOR_NEUTRO;
-
-    let danio = danioBase;
-
-    danio = Math.floor((danio * porcentaje) / PORCENTAJE_TOTAL);
+    let danio = Math.floor((danioBase * porcentaje) / PORCENTAJE_TOTAL);
 
     danio = this.redondearDanio(danio * stab);
 
-    danio = Math.floor(danio * efectividad);
-
-    return danio;
+    return Math.floor(danio * efectividad);
   }
 
   calcularRangoDanio(
