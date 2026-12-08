@@ -9,7 +9,7 @@ Se comparan `node:assert/strict` y Chai utilizando `node:test` como
 ejecutor. El criterio de selección será el menor tiempo medio de
 ejecución del mismo test tras cinco ejecuciones.
 
-![Comparación de aserciones](img/comparacion_aserciones.png)
+![Comparación de aserciones](medidas_tests/node_assert_vs_chai.png)
 
 Se elige `node:assert/strict` al obtener un tiempo medio de 214,12 ms,
 frente a los 222,08 ms de Chai.
@@ -23,7 +23,7 @@ Se comparan `node:test` y Vitest, manteniendo `node:assert/strict`
 como biblioteca de aserciones. Se seleccionará el que obtenga
 el menor tiempo medio tras cinco ejecuciones del mismo test.
 
-![Comparación de ejecutores](img/comparacion_runners.png)
+![Comparación de ejecutores](medidas_tests/node_test_vs_vitest.png)
 
 Se elige `node:test` al obtener un tiempo medio de ejecución
 de 218,09 ms, frente a los 625,13 ms de Vitest.
