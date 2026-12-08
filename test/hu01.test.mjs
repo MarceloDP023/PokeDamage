@@ -6,29 +6,38 @@ import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones
 
 const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
+// Pokémon
 const INFERNAPE = 392;
 const RHYPERIOR = 464;
+
+// Movimientos
+const PUNIO_FUEGO = 7;
+const PUNIO_TRUENO = 9;
+const GARRA_UMBRIA = 421;
+const A_BOCAJARRO = 370;
+
+const COMBATE = "combate1";
 
 describe("HU001: Infernape contra Rhyperior", () => {
   const casos = [
     {
-      nombre: "Puño Trueno: inmunidad",
-      movimiento: 9,
+      nombre: "Puño Trueno: sin efecto",
+      movimiento: PUNIO_TRUENO,
       esperado: { minimo: 0, maximo: 0 },
     },
     {
       nombre: "Puño Fuego: poco eficaz",
-      movimiento: 7,
+      movimiento: PUNIO_FUEGO,
       esperado: { minimo: 18, maximo: 21 },
     },
     {
-      nombre: "Garra Umbría: efectividad neutra",
-      movimiento: 421,
+      nombre: "Garra Umbría: eficaz",
+      movimiento: GARRA_UMBRIA,
       esperado: { minimo: 22, maximo: 27 },
     },
     {
-      nombre: "A Bocajarro: supereficaz",
-      movimiento: 370,
+      nombre: "A Bocajarro: muy eficaz",
+      movimiento: A_BOCAJARRO,
       esperado: { minimo: 114, maximo: 134 },
     },
   ];
@@ -38,13 +47,13 @@ describe("HU001: Infernape contra Rhyperior", () => {
       const coleccion = new ColeccionSituacionesCombate(pokedex);
 
       coleccion.registrarSituacion(
-        "combate1",
+        COMBATE,
         INFERNAPE,
         RHYPERIOR,
         caso.movimiento,
       );
 
-      assert.deepEqual(coleccion.calcularRangoDanio("combate1"), caso.esperado);
+      assert.deepEqual(coleccion.calcularRangoDanio(COMBATE), caso.esperado);
     });
   }
 });
