@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
-import { Naturaleza } from "../src/modelo/naturaleza.ts";
+import { SituacionCombate } from "../src/modelo/situacion_de_combate.ts";
+import { Naturaleza, Estadistica } from "../src/modelo/naturaleza.ts";
 import { Tipo } from "../src/modelo/tipos.ts";
+import { Clima } from "../src/modelo/clima.ts";
 
 const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
@@ -13,15 +15,16 @@ const INFERNAPE = 392;
 const RHYPERIOR = 464;
 
 // Movimientos
+const PUNIO_FUEGO = 7;
+const PUNIO_TRUENO = 9;
 const SURF = 57;
 const RAYO_SOLAR = 76;
 const A_BOCAJARRO = 370;
 const PUYA_NOCIVA = 398;
+const GARRA_UMBRIA = 421;
 
-// Identificador de la situación
 const COMBATE = "combate1";
 
-// Configuración básica
 const configuracionBasica = {
   naturaleza: Naturaleza.fuerte,
   sp: {
@@ -32,16 +35,15 @@ const configuracionBasica = {
     defensa_especial: 0,
     velocidad: 0,
   },
-  quemado: false,
 };
 
-// Preparación de situaciones de prueba
-function crearCombate(atacante, defensor, movimiento) {
-  const coleccion = new ColeccionSituacionesCombate(pokedex);
-
-  coleccion.registrarSituacion(COMBATE, atacante, defensor, movimiento);
-
-  return coleccion;
+function crearSituacion(atacante, defensor, movimiento) {
+  return new SituacionCombate(
+    pokedex.obtenerPokemon(atacante),
+    pokedex.obtenerPokemon(defensor),
+    pokedex.obtenerMovimiento(movimiento),
+    Clima.neutral,
+  );
 }
 
 // ============================================================
@@ -77,12 +79,212 @@ describe("Pokedex", () => {
 });
 
 // ============================================================
-// SITUACIONES DE COMBATE
+// POKEMON
 // ============================================================
 
-describe("Situaciones de combate", () => {
+describe("Pokemon", () => {
+  const casos = [
+    {
+      nombre: "Estadística con naturaleza neutra",
+      naturaleza: Naturaleza.fuerte,
+      sp: 0,
+      esperado: 124,
+    },
+    {
+      nombre: "Estadística con puntos de entrenamiento",
+      naturaleza: Naturaleza.fuerte,
+      sp: 32,
+      esperado: 156,
+    },
+    {
+      nombre: "Estadística con naturaleza favorable",
+      naturaleza: Naturaleza.firme,
+      sp: 0,
+      esperado: 136,
+    },
+    {
+      nombre: "Estadística con naturaleza desfavorable",
+      naturaleza: Naturaleza.modesta,
+      sp: 0,
+      esperado: 111,
+    },
+  ];
+
+  for (const caso of casos) {
+    test(caso.nombre, () => {
+      const pokemon = pokedex.obtenerPokemon(INFERNAPE);
+
+      assert.equal(
+        pokemon.calcularEstadistica(
+          Estadistica.ataque,
+          caso.sp,
+          caso.naturaleza,
+        ),
+        caso.esperado,
+      );
+    });
+  }
+});
+
+// ============================================================
+// MOVIMIENTO
+// ============================================================
+
+describe("Movimiento", () => {
+  test("Aplica STAB cuando el movimiento comparte tipo", () => {
+    const atacante = pokedex.obtenerPokemon(INFERNAPE);
+    const movimiento = pokedex.obtenerMovimiento(PUNIO_FUEGO);
+
+    assert.equal(movimiento.calcularSTAB(atacante), 1.5);
+  });
+
+  test("No aplica STAB cuando el movimiento no comparte tipo", () => {
+    const atacante = pokedex.obtenerPokemon(INFERNAPE);
+    const movimiento = pokedex.obtenerMovimiento(PUNIO_TRUENO);
+
+    assert.equal(movimiento.calcularSTAB(atacante), 1);
+  });
+
+  const casos = [
+    {
+      nombre: "Movimiento sin efecto",
+      movimiento: PUNIO_TRUENO,
+      esperado: 0,
+    },
+    {
+      nombre: "Movimiento muy poco eficaz",
+      movimiento: PUYA_NOCIVA,
+      esperado: 0.25,
+    },
+    {
+      nombre: "Movimiento poco eficaz",
+      movimiento: PUNIO_FUEGO,
+      esperado: 0.5,
+    },
+    {
+      nombre: "Movimiento eficaz",
+      movimiento: GARRA_UMBRIA,
+      esperado: 1,
+    },
+    {
+      nombre: "Movimiento muy eficaz",
+      movimiento: A_BOCAJARRO,
+      esperado: 2,
+    },
+    {
+      nombre: "Movimiento supereficaz",
+      movimiento: RAYO_SOLAR,
+      esperado: 4,
+    },
+  ];
+
+  for (const caso of casos) {
+    test(caso.nombre, () => {
+      const defensor = pokedex.obtenerPokemon(RHYPERIOR);
+      const movimiento = pokedex.obtenerMovimiento(caso.movimiento);
+
+      assert.equal(movimiento.calcularEfectividad(defensor), caso.esperado);
+    });
+  }
+});
+
+// ============================================================
+// SITUACION DE COMBATE
+// ============================================================
+
+describe("SituacionCombate", () => {
+  const casosInvalidos = [
+    {
+      nombre: "Rechaza SP negativos",
+      sp: { ataque: -1 },
+    },
+    {
+      nombre: "Rechaza SP no enteros",
+      sp: { ataque: 1.5 },
+    },
+    {
+      nombre: "Rechaza más de 32 SP en una estadística",
+      sp: { ataque: 33 },
+    },
+    {
+      nombre: "Rechaza más de 66 SP en total",
+      sp: {
+        ataque: 32,
+        defensa: 32,
+        velocidad: 3,
+      },
+    },
+  ];
+
+  for (const caso of casosInvalidos) {
+    test(caso.nombre, () => {
+      const situacion = crearSituacion(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
+
+      const configuracion = {
+        ...configuracionBasica,
+        sp: {
+          ...configuracionBasica.sp,
+          ...caso.sp,
+        },
+      };
+
+      assert.throws(
+        () => situacion.calcularRangoDanio(configuracion),
+        RangeError,
+      );
+    });
+  }
+
+  test("Los puntos de entrenamiento modifican el daño", () => {
+    const situacion = crearSituacion(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
+
+    const configuracion = {
+      ...configuracionBasica,
+      sp: {
+        ...configuracionBasica.sp,
+        ataque: 32,
+      },
+    };
+
+    assert.deepEqual(situacion.calcularRangoDanio(configuracion), {
+      minimo: 140,
+      maximo: 168,
+    });
+  });
+
+  test("La naturaleza modifica el daño", () => {
+    const situacion = crearSituacion(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
+
+    const configuracion = {
+      ...configuracionBasica,
+      naturaleza: Naturaleza.firme,
+    };
+
+    assert.deepEqual(situacion.calcularRangoDanio(configuracion), {
+      minimo: 122,
+      maximo: 146,
+    });
+  });
+
+  test("Utiliza ataque especial y defensa especial", () => {
+    const situacion = crearSituacion(RHYPERIOR, INFERNAPE, SURF);
+
+    assert.deepEqual(situacion.calcularRangoDanio(), {
+      minimo: 56,
+      maximo: 68,
+    });
+  });
+});
+
+// ============================================================
+// COLECCION DE SITUACIONES DE COMBATE
+// ============================================================
+
+describe("ColeccionSituacionesCombate", () => {
   test("Rechaza una situación duplicada", () => {
-    const coleccion = crearCombate(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
+    const coleccion = new ColeccionSituacionesCombate(pokedex);
+
+    coleccion.registrarSituacion(COMBATE, INFERNAPE, RHYPERIOR, A_BOCAJARRO);
 
     assert.throws(
       () =>
@@ -113,131 +315,4 @@ describe("Situaciones de combate", () => {
       /El atacante no puede aprender ese movimiento/,
     );
   });
-});
-
-// ============================================================
-// PUNTOS DE ENTRENAMIENTO
-// ============================================================
-
-describe("Puntos de entrenamiento", () => {
-  const casosInvalidos = [
-    {
-      nombre: "Rechaza SP negativos",
-      sp: { ataque: -1 },
-    },
-    {
-      nombre: "Rechaza SP no enteros",
-      sp: { ataque: 1.5 },
-    },
-    {
-      nombre: "Rechaza más de 32 SP en una estadística",
-      sp: { ataque: 33 },
-    },
-    {
-      nombre: "Rechaza más de 66 SP en total",
-      sp: {
-        ataque: 32,
-        defensa: 32,
-        velocidad: 3,
-      },
-    },
-  ];
-
-  for (const caso of casosInvalidos) {
-    test(caso.nombre, () => {
-      const coleccion = crearCombate(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
-
-      const configuracion = {
-        ...configuracionBasica,
-        sp: {
-          ...configuracionBasica.sp,
-          ...caso.sp,
-        },
-      };
-
-      assert.throws(
-        () => coleccion.calcularRangoDanio(COMBATE, configuracion),
-        RangeError,
-      );
-    });
-  }
-
-  test("Los puntos de entrenamiento modifican el daño", () => {
-    const coleccion = crearCombate(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
-
-    const configuracion = {
-      ...configuracionBasica,
-      sp: {
-        ...configuracionBasica.sp,
-        ataque: 32,
-      },
-    };
-
-    assert.deepEqual(coleccion.calcularRangoDanio(COMBATE, configuracion), {
-      minimo: 140,
-      maximo: 168,
-    });
-  });
-});
-
-// ============================================================
-// NATURALEZA
-// ============================================================
-
-describe("Naturaleza", () => {
-  test("La naturaleza modifica el daño", () => {
-    const coleccion = crearCombate(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
-
-    const configuracion = {
-      ...configuracionBasica,
-      naturaleza: Naturaleza.firme,
-    };
-
-    assert.deepEqual(coleccion.calcularRangoDanio(COMBATE, configuracion), {
-      minimo: 122,
-      maximo: 146,
-    });
-  });
-});
-
-// ============================================================
-// CATEGORÍA DEL MOVIMIENTO
-// ============================================================
-
-describe("Categoría del movimiento", () => {
-  test("Utiliza ataque especial y defensa especial", () => {
-    const coleccion = crearCombate(RHYPERIOR, INFERNAPE, SURF);
-
-    assert.deepEqual(coleccion.calcularRangoDanio(COMBATE), {
-      minimo: 56,
-      maximo: 68,
-    });
-  });
-});
-
-// ============================================================
-// EFECTIVIDAD ENTRE TIPOS
-// ============================================================
-
-describe("Efectividad entre tipos", () => {
-  const casos = [
-    {
-      nombre: "Aplica efectividad cuádruple",
-      movimiento: RAYO_SOLAR,
-      esperado: { minimo: 300, maximo: 356 },
-    },
-    {
-      nombre: "Aplica resistencia doble",
-      movimiento: PUYA_NOCIVA,
-      esperado: { minimo: 6, maximo: 7 },
-    },
-  ];
-
-  for (const caso of casos) {
-    test(caso.nombre, () => {
-      const coleccion = crearCombate(INFERNAPE, RHYPERIOR, caso.movimiento);
-
-      assert.deepEqual(coleccion.calcularRangoDanio(COMBATE), caso.esperado);
-    });
-  }
 });
