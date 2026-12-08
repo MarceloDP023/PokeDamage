@@ -13,3 +13,17 @@ ejecución del mismo test tras cinco ejecuciones.
 
 Se elige `node:assert/strict` al obtener un tiempo medio de 214,12 ms,
 frente a los 222,08 ms de Chai.
+
+## Test runner
+
+Se buscan ejecutores de tests compatibles con TypeScript y Node.js
+que permitan automatizar las pruebas mediante npm.
+
+Se comparan `node:test` y Vitest, manteniendo `node:assert/strict`
+como biblioteca de aserciones. Se seleccionará el que obtenga
+el menor tiempo medio tras cinco ejecuciones del mismo test.
+
+![Comparación de ejecutores](img/comparacion_runners.png)
+
+Se elige `node:test` al obtener un tiempo medio de ejecución
+de 218,09 ms, frente a los 625,13 ms de Vitest.
