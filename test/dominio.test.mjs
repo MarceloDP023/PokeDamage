@@ -252,6 +252,23 @@ describe("SituacionCombate", () => {
     });
   });
 
+  test("Los puntos de entrenamiento del defensor reducen el daño", () => {
+    const situacion = crearSituacion(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
+
+    const configuracionDefensor = {
+      ...configuracionBasica,
+      sp: {
+        ...configuracionBasica.sp,
+        defensa: 32,
+      },
+    };
+
+    assert.deepEqual(
+      situacion.calcularRangoDanio(configuracionBasica, configuracionDefensor),
+      { minimo: 92, maximo: 110 },
+    );
+  });
+
   test("La naturaleza modifica el daño", () => {
     const situacion = crearSituacion(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
 
@@ -264,6 +281,20 @@ describe("SituacionCombate", () => {
       minimo: 122,
       maximo: 146,
     });
+  });
+
+  test("La naturaleza del defensor modifica el daño", () => {
+    const situacion = crearSituacion(INFERNAPE, RHYPERIOR, A_BOCAJARRO);
+
+    const configuracionDefensor = {
+      ...configuracionBasica,
+      naturaleza: Naturaleza.osada,
+    };
+
+    assert.deepEqual(
+      situacion.calcularRangoDanio(configuracionBasica, configuracionDefensor),
+      { minimo: 102, maximo: 122 },
+    );
   });
 
   test("Utiliza ataque especial y defensa especial", () => {
