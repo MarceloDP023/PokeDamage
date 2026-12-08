@@ -27,3 +27,11 @@ el menor tiempo medio tras cinco ejecuciones del mismo test.
 
 Se elige `node:test` al obtener un tiempo medio de ejecución
 de 218,09 ms, frente a los 625,13 ms de Vitest.
+
+## Framework de testing
+
+`node:test` proporciona las funciones `describe()` y `test()`
+necesarias para organizar y definir las pruebas.
+
+Dado que ha obtenido el menor tiempo medio de ejecución frente
+a Vitest, se utiliza también como framework de testing.
