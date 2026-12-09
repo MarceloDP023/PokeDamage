@@ -6,7 +6,6 @@ import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones
 import { SituacionCombate } from "../src/modelo/situacion_de_combate.ts";
 import { Naturaleza, Estadistica } from "../src/modelo/naturaleza.ts";
 import { Tipo } from "../src/modelo/tipos.ts";
-import { Clima } from "../src/modelo/clima.ts";
 
 const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
 
@@ -42,7 +41,6 @@ function crearSituacion(atacante, defensor, movimiento) {
     pokedex.obtenerPokemon(atacante),
     pokedex.obtenerPokemon(defensor),
     pokedex.obtenerMovimiento(movimiento),
-    Clima.neutral,
   );
 }
 
