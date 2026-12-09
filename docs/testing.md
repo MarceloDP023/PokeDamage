@@ -6,32 +6,131 @@ Se buscan bibliotecas compatibles con TypeScript y Node.js que permitan
 comprobar valores, estructuras de datos y excepciones.
 
 Se comparan `node:assert/strict` y Chai utilizando `node:test` como
-ejecutor. El criterio de selección será el menor tiempo medio de
-ejecución del mismo test tras cinco ejecuciones.
+ejecutor. Se seleccionará la biblioteca con menor tiempo medio tras
+50 ejecuciones y 5 ejecuciones de calentamiento.
+
+Si la diferencia entre las medias es inferior al 5 %, se comparará
+el tiempo necesario para realizar un millón de aserciones de igualdad
+profunda, mediante 10 ejecuciones y 3 de calentamiento.
 
 ![Comparación de aserciones](medidas_tests/node_assert_vs_chai.png)
 
-Se elige `node:assert/strict` al obtener un tiempo medio de 214,12 ms,
-frente a los 222,08 ms de Chai.
+Node obtiene una media de 230,9 ms frente a los 231,6 ms de Chai.
+Al ser la diferencia del 0,3 %, se aplica el segundo criterio.
+
+![Rendimiento de las aserciones](medidas_tests/rendimiento_node_assert_vs_rendimiento_chai.png)
+
+Se selecciona `node:assert/strict`, que obtiene un tiempo medio de
+242,0 ms frente a los 5362,7 ms de Chai.
 
 ## Test runner
 
-Se buscan ejecutores de tests compatibles con TypeScript y Node.js
-que permitan automatizar las pruebas mediante npm.
+Se buscan ejecutores compatibles con TypeScript y Node.js que permitan
+automatizar las pruebas mediante npm.
 
 Se comparan `node:test` y Vitest, manteniendo `node:assert/strict`
-como biblioteca de aserciones. Se seleccionará el que obtenga
-el menor tiempo medio tras cinco ejecuciones del mismo test.
+como biblioteca de aserciones. Se seleccionará el que obtenga el
+menor tiempo medio tras 50 ejecuciones y 5 de calentamiento.
 
 ![Comparación de ejecutores](medidas_tests/node_test_vs_vitest.png)
 
-Se elige `node:test` al obtener un tiempo medio de ejecución
-de 218,09 ms, frente a los 625,13 ms de Vitest.
+Se selecciona `node:test` al obtener un tiempo medio de 233,2 ms
+frente a los 610,0 ms de Vitest.
 
 ## Framework de testing
 
-`node:test` proporciona las funciones `describe()` y `test()`
-necesarias para organizar y definir las pruebas.
+Se buscan frameworks compatibles con TypeScript y Node.js que permitan
+agrupar y parametrizar pruebas y utilizar hooks de preparación.
 
-Dado que ha obtenido el menor tiempo medio de ejecución frente
-a Vitest, se utiliza también como framework de testing.
+Se comparan `node:test`, Vitest y Mocha mediante una suite de cuatro
+casos de la HU001, utilizando la misma biblioteca de aserciones.
+
+Se seleccionará el framework con menor tiempo medio tras 50
+ejecuciones y 5 de calentamiento. Si la diferencia entre las dos
+mejores alternativas es inferior al 5 %, se seleccionará la que
+requiera menos líneas de código no vacías.
+
+![Comparación de frameworks](medidas_tests/comparativa_frameworks_node_vs_vitest_vs_mocha.png)
+
+Se selecciona `node:test` al obtener un tiempo medio de 227,4 ms,
+frente a los 330,4 ms de Mocha y los 600,9 ms de Vitest.
+
+La medición incluye el coste del ejecutor asociado a cada framework.
+
+## Reproducción de las mediciones
+
+Las mediciones se realizan mediante
+[Hyperfine](https://github.com/sharkdp/hyperfine)
+en Windows con Node.js v24.21.0.
+
+Las versiones de las herramientas utilizadas son:
+
+- Chai 6.3.0.
+- Vitest 5.1.2.
+- Mocha 12.0.3.
+- `node:assert/strict` y `node:test`, incluidos en Node.js.
+
+Los archivos utilizados se encuentran en `benchmarks/`, junto con
+su propio `package.json` y `package-lock.json`, para mantener las
+dependencias de las comparaciones separadas del proyecto principal.
+
+Para reproducir las mediciones se deben instalar las dependencias
+desde la raíz del proyecto:
+
+```bash
+npm ci
+npm ci --prefix benchmarks
+```
+
+Los siguientes comandos se ejecutan desde la raíz del proyecto.
+
+### Biblioteca de aserciones
+
+```bash
+hyperfine --warmup 5 --runs 50 -N \
+  --command-name "node:assert/strict" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types --test benchmarks/assert.mjs" \
+  --command-name "Chai" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types --test benchmarks/chai.mjs"
+```
+
+### Desempate de aserciones
+
+```bash
+hyperfine --warmup 3 --runs 10 -N \
+  --command-name "node:assert/strict" \
+  "node benchmarks/rendimiento_assert.mjs" \
+  --command-name "Chai" \
+  "node benchmarks/rendimiento_chai.mjs"
+```
+
+### Test runner
+
+```bash
+hyperfine --warmup 5 --runs 50 -N \
+  --command-name "node:test" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types --test benchmarks/assert.mjs" \
+  --command-name "Vitest" \
+  "node benchmarks/node_modules/vitest/vitest.mjs run benchmarks/vitest.test.mjs"
+```
+
+### Framework de testing
+
+```bash
+hyperfine --warmup 5 --runs 50 -N \
+  --command-name "node:test" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types --test benchmarks/framework_node.test.mjs" \
+  --command-name "Vitest" \
+  "node benchmarks/node_modules/vitest/vitest.mjs run benchmarks/framework_vitest.test.mjs" \
+  --command-name "Mocha" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types benchmarks/node_modules/mocha/bin/mocha.js benchmarks/framework_mocha.test.mjs"
+```
+
+En caso de necesitar el criterio de desempate:
+
+```bash
+for archivo in benchmarks/framework*.mjs; do
+    echo "$archivo"
+    grep -c '[^[:space:]]' "$archivo"
+done
+```
