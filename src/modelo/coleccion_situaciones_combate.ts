@@ -3,7 +3,6 @@ import {
   SituacionCombate,
   type ConfiguracionPokemon,
 } from "./situacion_de_combate.ts";
-import { Clima } from "./clima.ts";
 
 export class ColeccionSituacionesCombate {
   private readonly coleccionDeSituaciones = new Map<string, SituacionCombate>();
