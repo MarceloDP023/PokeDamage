@@ -15,7 +15,6 @@ export class ColeccionSituacionesCombate {
     idAtacante: number,
     idDefensor: number,
     idMovimiento: number,
-    clima: Clima = Clima.neutral,
   ): void {
     if (this.coleccionDeSituaciones.has(id))
       throw new Error("La situación ya está registrada");
@@ -29,7 +28,7 @@ export class ColeccionSituacionesCombate {
 
     this.coleccionDeSituaciones.set(
       id,
-      new SituacionCombate(atacante, defensor, movimiento, clima),
+      new SituacionCombate(atacante, defensor, movimiento),
     );
   }
 
