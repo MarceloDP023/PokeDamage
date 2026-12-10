@@ -79,11 +79,6 @@ sin modificar su código.
 Bun obtiene un tiempo medio de 98.6 ms frente a los 535.8 ms
 de Node.js, reduciendo el tiempo de ejecución un 81.6 %.
 
-![Ejecución de los tests con Bun](medidas_tests/tests_bun.png)
-
-Bun ejecuta correctamente los 32 tests existentes en el momento
-de realizar la comparación.
-
 ### Elección
 
 Se selecciona el ejecutor de Bun por obtener un menor tiempo
