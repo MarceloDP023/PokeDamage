@@ -2,8 +2,11 @@ import { describe, test, expect } from "bun:test";
 
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
+import { fileURLToPath } from "node:url";
 
-const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
+const pokedex = cargarPokedex(
+  fileURLToPath(new URL("./datos_prueba/pokeapi", import.meta.url)),
+);
 
 // Pokémon
 const INFERNAPE = 392;
