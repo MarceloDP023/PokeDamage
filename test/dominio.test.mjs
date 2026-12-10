@@ -5,9 +5,13 @@ import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones
 import { SituacionCombate } from "../src/modelo/situacion_de_combate.ts";
 import { Naturaleza, Estadistica } from "../src/modelo/naturaleza.ts";
 import { Tipo } from "../src/modelo/tipos.ts";
+import { fileURLToPath } from "node:url";
+import { Pokedex } from "../src/modelo/pokedex.ts";
+import { CategoriaMovimiento } from "../src/modelo/movimiento.ts";
 
-const pokedex = cargarPokedex("test/datos_prueba/pokeapi");
-
+const pokedex = cargarPokedex(
+  fileURLToPath(new URL("./datos_prueba/pokeapi", import.meta.url)),
+);
 // Pokémon
 const INFERNAPE = 392;
 const RHYPERIOR = 464;
@@ -48,6 +52,64 @@ function crearSituacion(atacante, defensor, movimiento) {
 // ============================================================
 
 describe("Pokedex", () => {
+  test("Rechaza un movimiento duplicado", () => {
+    const pokedex = new Pokedex();
+
+    pokedex.registrarMovimiento(
+      PUNIO_FUEGO,
+      "fire-punch",
+      Tipo.fuego,
+      75,
+      100,
+      CategoriaMovimiento.fisico,
+    );
+
+    expect(() =>
+      pokedex.registrarMovimiento(
+        PUNIO_FUEGO,
+        "fire-punch",
+        Tipo.fuego,
+        75,
+        100,
+        CategoriaMovimiento.fisico,
+      ),
+    ).toThrow(/El movimiento ya está registrado/);
+  });
+
+  test("Rechaza un Pokémon duplicado", () => {
+    const pokedex = new Pokedex();
+
+    pokedex.registrarPokemon(
+      INFERNAPE,
+      "infernape",
+      76,
+      104,
+      104,
+      71,
+      71,
+      108,
+      Tipo.fuego,
+      Tipo.lucha,
+      [],
+    );
+
+    expect(() =>
+      pokedex.registrarPokemon(
+        INFERNAPE,
+        "infernape",
+        76,
+        104,
+        104,
+        71,
+        71,
+        108,
+        Tipo.fuego,
+        Tipo.lucha,
+        [],
+      ),
+    ).toThrow(/El Pokémon ya está registrado/);
+  });
+
   test("Contiene los datos de referencia de Infernape", () => {
     const pokemon = pokedex.obtenerPokemon(INFERNAPE);
 
@@ -70,6 +132,26 @@ describe("Pokedex", () => {
     expect(() => pokedex.obtenerMovimiento(-1)).toThrow(
       /El movimiento no está registrado/,
     );
+  });
+
+  test("Rechaza un Pokémon con movimientos desconocidos", () => {
+    const pokedex = new Pokedex();
+
+    expect(() =>
+      pokedex.registrarPokemon(
+        INFERNAPE,
+        "infernape",
+        76,
+        104,
+        104,
+        71,
+        71,
+        108,
+        Tipo.fuego,
+        Tipo.lucha,
+        [A_BOCAJARRO],
+      ),
+    ).toThrow(/El Pokémon contiene movimientos desconocidos/);
   });
 });
 
