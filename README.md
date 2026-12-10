@@ -71,26 +71,29 @@ Esta lógica permitirá comparar varias decisiones dentro de una misma situació
 por ejemplo dos movimientos posibles, sin necesidad de simular un combate
 completo ni recorrer todas las combinaciones existentes en el juego.
 
-
 ## Automatización
 
 La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
 
-Las tareas del proyecto se definen en `package.json`.
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante Bun.
 
-Para comprobar que el código TypeScript existente es correcto se utiliza:
-
-```bash
-npm run check
-```
-
-Esta tarea ejecuta `tsc --noEmit`, comprobando el código fuente sin generar archivos JavaScript ni ejecutar tests.
-
-Para ejecutar los tests del proyecto se utiliza:
+Para comprobar el código TypeScript:
 
 ```bash
-npm run test
+bun run check
 ```
+
+Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar tests.
+
+Para ejecutar los tests del proyecto:
+
+```bash
+bun run test
+```
+
+Esta tarea ejecuta los tests mediante `bun:test`, utilizando `expect` como biblioteca de aserciones.
+
+La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
 
 Esta tarea ejecuta `node --experimental-transform-types --test`, encargado de ejecutar los tests automatizados del proyecto.
 
@@ -113,31 +116,28 @@ organizados en milestones.
 
 [Obtención de los Datos](datos/datos.md)
 
-### Instalación de Node.js y npm
+### Instalación de Bun
 
-En Linux, utilizamos **nvm** para facilitar la instalación y gestión de versiones de Node.js.
-
-Instalamos nvm:
+En Linux:
 
 ```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+curl -fsSL https://bun.sh/install | bash
 ```
 
-Una vez instalado y cargado nvm, instalamos Node.js (incluye npm):
+En Windows, mediante PowerShell:
 
-```bash
-nvm install --lts
+```powershell
+irm bun.sh/install.ps1 | iex
 ```
 
-Comprobamos la instalación (Solo como comprobación, este paso no es necesario):
+Comprobamos la instalación:
 
 ```bash
-node --version
-npm --version
+bun --version
 ```
 
 Instalamos las dependencias del proyecto:
 
 ```bash
-npm ci
+bun install --frozen-lockfile
 ```
