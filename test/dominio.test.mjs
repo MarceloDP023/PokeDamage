@@ -24,6 +24,7 @@ const RAYO_SOLAR = 76;
 const A_BOCAJARRO = 370;
 const PUYA_NOCIVA = 398;
 const GARRA_UMBRIA = 421;
+const PATADA_BAJA = 67;
 
 const COMBATE = "combate1";
 
@@ -132,6 +133,14 @@ describe("Pokedex", () => {
     expect(() => pokedex.obtenerMovimiento(-1)).toThrow(
       /El movimiento no está registrado/,
     );
+  });
+
+  test("Descarta movimientos sin potencia definida", () => {
+    expect(() => pokedex.obtenerMovimiento(PATADA_BAJA)).toThrow(
+      /El movimiento no está registrado/,
+    );
+
+    expect(pokedex.puedeAprenderMovimiento(INFERNAPE, PATADA_BAJA)).toBe(false);
   });
 
   test("Rechaza un Pokémon con movimientos desconocidos", () => {
