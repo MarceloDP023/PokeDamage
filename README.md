@@ -1,140 +1,141 @@
-# Comparación de herramientas de automatización
+# PokeDamage
 
-Se buscan herramientas compatibles con TypeScript que permitan gestionar
-las dependencias y automatizar las tareas del proyecto.
+## Cartas del juego de rol (Hecho en clase, pasado a limpio en casa)
 
-Se comparan `npm`, `pnpm`, `yarn` y `bun` mediante tres criterios:
+- [Carta de cliente](imagenes_cartas_rol/cliente.jpg)
 
-- Tiempo de instalación limpia.
-- Tiempo de instalación con caché.
-- Tiempo medio de ejecución de la tarea `check`.
+- [Carta de desarrollador](imagenes_cartas_rol/desarrollador.jpg)
 
-## Entorno de pruebas
+## Descripción del problema
 
-Las comparaciones entre npm, pnpm y Yarn se realizan en Docker
-con Node.js 22.23.5.
+Marcelo Díaz Pérez participa en competiciones de Pokémon y dedica parte de su
+entrenamiento a preparar su equipo y practicar cómo responder ante diferentes
+situaciones que pueden aparecer durante un combate.
 
-La comparación entre npm y Bun se realiza en Windows con las
-siguientes versiones:
+En una partida, cada jugador utiliza un equipo de Pokémon. Cada Pokémon tiene
+unas estadísticas, uno o dos tipos, una habilidad y un conjunto limitado de
+movimientos. Además, el jugador puede modificar parte de sus estadísticas
+mediante los EVs y existen condiciones del combate, como el clima, que pueden
+modificar el daño producido.
 
-- Node.js 24.21.0.
-- npm 11.19.0.
-- Bun 1.4.5.
+Todo esto hace que una misma acción pueda tener resultados diferentes dependiendo
+de la configuración del Pokémon atacante, la del defensor, el movimiento elegido
+y las condiciones presentes en ese momento.
 
-Se utiliza `time` para medir las instalaciones y
-[Hyperfine](https://github.com/sharkdp/hyperfine)
-para medir la ejecución de `check`.
+La preparación de un equipo no consiste únicamente en elegir qué Pokémon utilizar.
+También es necesario comprobar si determinadas configuraciones permiten responder
+correctamente ante situaciones que el jugador considera importantes. Por ejemplo,
+puede necesitar saber si un movimiento de menor potencia pero mayor precisión es
+suficiente para debilitar a un rival, o si necesariamente debe utilizar otro más
+potente pero con riesgo de fallar.
 
-## npm
+Actualmente, muchas de estas situaciones se comprueban jugando partidas de
+entrenamiento. El problema es que una partida real no permite controlar qué
+situaciones van a aparecer. Para estudiar un caso concreto puede ser necesario
+jugar muchas partidas hasta encontrar unas condiciones similares, y algunas
+situaciones poco frecuentes pueden no aparecer durante el entrenamiento y sí
+hacerlo posteriormente en un torneo.
 
-- Instalación limpia: 1.219 s.
-- Instalación con caché: 0.863 s.
-- Tiempo medio de `check`: 0.663 s.
+Además, antes de utilizar una configuración es necesario invertir tiempo en
+prepararla. Si después de probarla el jugador descubre que no responde bien a las
+situaciones que quería cubrir, parte de ese tiempo de preparación se ha empleado
+en una configuración que finalmente será descartada.
 
-Capturas:
+Por tanto, el problema consiste en facilitar el análisis previo de situaciones
+concretas de combate para reducir el tiempo empleado en preparar y comprobar
+configuraciones y permitir que el entrenamiento se centre en aquellas decisiones
+que realmente necesitan ser practicadas.
 
-![Instalaciones de npm](docs/medidas_instalaciones/instalacion_npm.png)
-![Medición de check](docs/medidas_instalaciones/tarea_check_npm.png)
+No se pretende analizar automáticamente todas las combinaciones posibles del
+juego, sino permitir estudiar casos concretos que el propio jugador considere
+relevantes para la preparación de un torneo.
 
-## pnpm
+### Lógica de negocio prevista
 
-- Instalación limpia: 1.379 s.
-- Instalación con caché: 1.311 s.
-- Tiempo medio de `check`: 1.043 s.
+Para analizar una situación será necesario combinar información del Pokémon
+atacante, del defensor y del estado del combate.
 
-Capturas:
+A partir de sus estadísticas base y de su configuración se deberán obtener las
+estadísticas efectivas de ambos Pokémon. Después habrá que determinar qué
+estadísticas intervienen según el movimiento utilizado y aplicar los distintos
+modificadores que afectan al daño, entre ellos la potencia y categoría del
+movimiento, los tipos del atacante y del defensor, la efectividad entre tipos,
+las habilidades, la naturaleza, los EVs y determinadas condiciones del combate.
 
-![Instalaciones de pnpm](docs/medidas_instalaciones/instalacion_pnpm.png)
-![Medición de check](docs/medidas_instalaciones/tarea_check_pnpm.png)
+El daño tampoco es un valor completamente fijo, ya que incluye una variación
+aleatoria. Por ello, para una situación concreta no bastará con obtener un único
+valor, sino que se podrá calcular el rango de daño posible y determinar en qué
+casos ese daño sería suficiente para debilitar al adversario.
 
-## Yarn
+Esta lógica permitirá comparar varias decisiones dentro de una misma situación,
+por ejemplo dos movimientos posibles, sin necesidad de simular un combate
+completo ni recorrer todas las combinaciones existentes en el juego.
 
-- Instalación limpia: 5.553 s.
-- Instalación con caché: 0.596 s.
-- Tiempo medio de `check`: 0.902 s.
+## Automatización
 
-Capturas:
+La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
 
-![Instalaciones de Yarn](docs/medidas_instalaciones/instalacion_yarn.png)
-![Medición de check](docs/medidas_instalaciones/tarea_check_yarn.png)
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante Bun.
 
-## Bun
-
-Se compara Bun con npm, que obtiene los mejores resultados
-en dos de los tres criterios evaluados anteriormente.
-
-### Instalación de dependencias
-
-Se elimina el directorio `node_modules` antes de cada instalación,
-conservando los respectivos lockfiles y la caché de dependencias.
-
-![Comparación de instalaciones](docs/medidas_instalaciones/instalacion_npm_vs_bun.png)
-
-- npm: 6.592 s.
-- Bun: 1.225 s.
-
-Bun reduce el tiempo de instalación un 81.4 % en la medición
-realizada.
-
-La comparación consta de una medición por herramienta.
-npm ejecuta adicionalmente una auditoría de dependencias.
-
-### Ejecución de la tarea check
-
-Se realizan 50 ejecuciones y 5 de calentamiento.
-
-![Comparación de check](docs/medidas_instalaciones/tarea_check_npm_vs_bun.png)
-
-- npm: 1.205 ± 0.105 s.
-- Bun: 0.294 ± 0.008 s.
-
-Bun reduce el tiempo medio de ejecución un 75.6 %.
-
-Ambas herramientas ejecutan el mismo compilador de TypeScript
-mediante `tsc --noEmit`.
-
-## Elección
-
-Entre npm, pnpm y Yarn, npm obtiene el menor tiempo de instalación
-limpia y el menor tiempo medio de ejecución de `check`.
-
-En la comparación entre npm y Bun, Bun obtiene menores tiempos
-de instalación y de ejecución de `check`.
-
-Se selecciona Bun como gestor de dependencias y tareas,
-principalmente por la reducción del tiempo medio de ejecución
-de `check`, respaldada por 50 mediciones.
-
-Los resultados de instalación constituyen evidencia adicional,
-aunque no se han evaluado los cuatro gestores bajo un mismo
-entorno ni se han repetido las instalaciones de Bun.
-
-Se mantiene TypeScript para la comprobación estática de tipos.
-
-## Reproducción de las mediciones con Bun
-
-Los comandos se ejecutan desde la raíz del proyecto.
-
-### Instalación de dependencias
+Para comprobar el código TypeScript:
 
 ```bash
-rm -rf node_modules
-time npm ci
-
-rm -rf node_modules
-time bun install --frozen-lockfile
+bun run check
 ```
 
-### Ejecución de check
+Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar tests.
+
+Para ejecutar los tests del proyecto:
 
 ```bash
-hyperfine --warmup 5 --runs 50 -N \
-  --command-name "Node.js + tsc" \
-  "npm.cmd run check" \
-  --command-name "Bun + tsc" \
-  "bun --bun run check"
+bun run test
 ```
 
-Para reproducir la comparación se requiere la configuración
-anterior a la migración definitiva, con ambos lockfiles
-y la tarea `check` definida como `tsc --noEmit`.
+Esta tarea ejecuta los tests mediante `bun:test`, utilizando `expect` como biblioteca de aserciones.
+
+La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
+
+## Planificación
+
+La planificación inicial del proyecto se ha realizado a partir del recorrido del
+usuario, las historias de usuario y una serie de productos mínimamente viables
+organizados en milestones.
+
+- [Personas Involucradas en los Problemas](docs/personas.md)
+- [User Journey](docs/user_journey.md)
+- [Historias de usuario](docs/historias_usuario.md)
+- [Milestones](docs/milestones.md)
+
+## Configuración de GIT
+
+[Configuración](configuracion/configuracion.md)
+
+## Datos
+
+[Obtención de los Datos](datos/datos.md)
+
+### Instalación de Bun
+
+En Linux:
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+En Windows, mediante PowerShell:
+
+```powershell
+irm bun.sh/install.ps1 | iex
+```
+
+Comprobamos la instalación:
+
+```bash
+bun --version
+```
+
+Instalamos las dependencias del proyecto:
+
+```bash
+bun install --frozen-lockfile
+```
