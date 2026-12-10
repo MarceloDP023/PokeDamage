@@ -1,5 +1,4 @@
-import { describe, test } from "node:test";
-import assert from "node:assert/strict";
+import { describe, test, expect } from "bun:test";
 
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
@@ -52,25 +51,23 @@ describe("Pokedex", () => {
   test("Contiene los datos de referencia de Infernape", () => {
     const pokemon = pokedex.obtenerPokemon(INFERNAPE);
 
-    assert.equal(pokemon.ataque, 104);
-    assert.equal(pokemon.tipo_1, Tipo.fuego);
-    assert.equal(pokemon.tipo_2, Tipo.lucha);
+    expect(pokemon.ataque).toBe(104);
+    expect(pokemon.tipo_1).toBe(Tipo.fuego);
+    expect(pokemon.tipo_2).toBe(Tipo.lucha);
   });
 
   test("Infernape puede aprender A Bocajarro", () => {
-    assert.equal(pokedex.puedeAprenderMovimiento(INFERNAPE, A_BOCAJARRO), true);
+    expect(pokedex.puedeAprenderMovimiento(INFERNAPE, A_BOCAJARRO)).toBe(true);
   });
 
   test("Rechaza un Pokémon inexistente", () => {
-    assert.throws(
-      () => pokedex.obtenerPokemon(-1),
+    expect(() => pokedex.obtenerPokemon(-1)).toThrow(
       /El Pokémon no está registrado/,
     );
   });
 
   test("Rechaza un movimiento inexistente", () => {
-    assert.throws(
-      () => pokedex.obtenerMovimiento(-1),
+    expect(() => pokedex.obtenerMovimiento(-1)).toThrow(
       /El movimiento no está registrado/,
     );
   });
@@ -112,14 +109,13 @@ describe("Pokemon", () => {
     test(caso.nombre, () => {
       const pokemon = pokedex.obtenerPokemon(INFERNAPE);
 
-      assert.equal(
+      expect(
         pokemon.calcularEstadistica(
           Estadistica.ataque,
           caso.sp,
           caso.naturaleza,
         ),
-        caso.esperado,
-      );
+      ).toBe(caso.esperado);
     });
   }
 });
@@ -133,14 +129,14 @@ describe("Movimiento", () => {
     const atacante = pokedex.obtenerPokemon(INFERNAPE);
     const movimiento = pokedex.obtenerMovimiento(PUNIO_FUEGO);
 
-    assert.equal(movimiento.calcularSTAB(atacante), 1.5);
+    expect(movimiento.calcularSTAB(atacante)).toBe(1.5);
   });
 
   test("No aplica STAB cuando el movimiento no comparte tipo", () => {
     const atacante = pokedex.obtenerPokemon(INFERNAPE);
     const movimiento = pokedex.obtenerMovimiento(PUNIO_TRUENO);
 
-    assert.equal(movimiento.calcularSTAB(atacante), 1);
+    expect(movimiento.calcularSTAB(atacante)).toBe(1);
   });
 
   const casos = [
@@ -181,7 +177,7 @@ describe("Movimiento", () => {
       const defensor = pokedex.obtenerPokemon(RHYPERIOR);
       const movimiento = pokedex.obtenerMovimiento(caso.movimiento);
 
-      assert.equal(movimiento.calcularEfectividad(defensor), caso.esperado);
+      expect(movimiento.calcularEfectividad(defensor)).toBe(caso.esperado);
     });
   }
 });
@@ -226,8 +222,7 @@ describe("SituacionCombate", () => {
         },
       };
 
-      assert.throws(
-        () => situacion.calcularRangoDanio(configuracion),
+      expect(() => situacion.calcularRangoDanio(configuracion)).toThrow(
         RangeError,
       );
     });
@@ -244,7 +239,7 @@ describe("SituacionCombate", () => {
       },
     };
 
-    assert.deepEqual(situacion.calcularRangoDanio(configuracion), {
+    expect(situacion.calcularRangoDanio(configuracion)).toStrictEqual({
       minimo: 140,
       maximo: 168,
     });
@@ -261,10 +256,9 @@ describe("SituacionCombate", () => {
       },
     };
 
-    assert.deepEqual(
+    expect(
       situacion.calcularRangoDanio(configuracionBasica, configuracionDefensor),
-      { minimo: 92, maximo: 110 },
-    );
+    ).toStrictEqual({ minimo: 92, maximo: 110 });
   });
 
   test("La naturaleza modifica el daño", () => {
@@ -275,7 +269,7 @@ describe("SituacionCombate", () => {
       naturaleza: Naturaleza.firme,
     };
 
-    assert.deepEqual(situacion.calcularRangoDanio(configuracion), {
+    expect(situacion.calcularRangoDanio(configuracion)).toStrictEqual({
       minimo: 122,
       maximo: 146,
     });
@@ -289,16 +283,15 @@ describe("SituacionCombate", () => {
       naturaleza: Naturaleza.osada,
     };
 
-    assert.deepEqual(
+    expect(
       situacion.calcularRangoDanio(configuracionBasica, configuracionDefensor),
-      { minimo: 102, maximo: 122 },
-    );
+    ).toStrictEqual({ minimo: 102, maximo: 122 });
   });
 
   test("Utiliza ataque especial y defensa especial", () => {
     const situacion = crearSituacion(RHYPERIOR, INFERNAPE, SURF);
 
-    assert.deepEqual(situacion.calcularRangoDanio(), {
+    expect(situacion.calcularRangoDanio()).toStrictEqual({
       minimo: 56,
       maximo: 68,
     });
@@ -315,23 +308,15 @@ describe("ColeccionSituacionesCombate", () => {
 
     coleccion.registrarSituacion(COMBATE, INFERNAPE, RHYPERIOR, A_BOCAJARRO);
 
-    assert.throws(
-      () =>
-        coleccion.registrarSituacion(
-          COMBATE,
-          INFERNAPE,
-          RHYPERIOR,
-          A_BOCAJARRO,
-        ),
-      /La situación ya está registrada/,
-    );
+    expect(() =>
+      coleccion.registrarSituacion(COMBATE, INFERNAPE, RHYPERIOR, A_BOCAJARRO),
+    ).toThrow(/La situación ya está registrada/);
   });
 
   test("Rechaza el cálculo de una situación inexistente", () => {
     const coleccion = new ColeccionSituacionesCombate(pokedex);
 
-    assert.throws(
-      () => coleccion.calcularRangoDanio("inexistente"),
+    expect(() => coleccion.calcularRangoDanio("inexistente")).toThrow(
       /La situación de combate no existe/,
     );
   });
@@ -339,9 +324,8 @@ describe("ColeccionSituacionesCombate", () => {
   test("Rechaza un movimiento que el atacante no puede aprender", () => {
     const coleccion = new ColeccionSituacionesCombate(pokedex);
 
-    assert.throws(
-      () => coleccion.registrarSituacion(COMBATE, INFERNAPE, RHYPERIOR, SURF),
-      /El atacante no puede aprender ese movimiento/,
-    );
+    expect(() =>
+      coleccion.registrarSituacion(COMBATE, INFERNAPE, RHYPERIOR, SURF),
+    ).toThrow(/El atacante no puede aprender ese movimiento/);
   });
 });
