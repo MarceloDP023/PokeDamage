@@ -21,21 +21,28 @@ export function cargarPokedex(ruta: string): Pokedex {
   const tipos = leerCSV(ruta, "pokemon_types.csv");
   const aprendibles = leerCSV(ruta, "pokemon_moves.csv");
 
+  const movimientosValidos = new Set<number>();
+
   for (const fila of movimientos) {
     const categoria = Number(fila[9]);
+    const potencia = Number(fila[4]);
 
     if (categoria !== 2 && categoria !== 3) continue;
+
+    if (!Number.isFinite(potencia) || potencia <= 0) continue;
 
     pokedex.registrarMovimiento(
       Number(fila[0]),
       fila[1],
       Number(fila[3]) as Tipo,
-      Number(fila[4]),
+      potencia,
       Number(fila[6]),
       categoria === 2
         ? CategoriaMovimiento.fisico
         : CategoriaMovimiento.especial,
     );
+
+    movimientosValidos.add(Number(fila[0]));
   }
 
   for (const fila of pokemon) {
@@ -58,7 +65,10 @@ export function cargarPokedex(ruta: string): Pokedex {
 
     const movimientosPokemon = [
       ...new Set(
-        aprendibles.filter((f) => f[0] === id).map((f) => Number(f[2])),
+        aprendibles
+          .filter((f) => f[0] === id)
+          .map((f) => Number(f[2]))
+          .filter((id) => movimientosValidos.has(id)),
       ),
     ];
 
