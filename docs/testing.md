@@ -134,3 +134,98 @@ for archivo in benchmarks/framework*.mjs; do
     grep -c '[^[:space:]]' "$archivo"
 done
 ```
+
+## Comparación con Bun
+
+Tras seleccionar `node:assert/strict` y `node:test` como herramientas
+de testing, se incorpora Bun 1.4.5 a la comparación, manteniendo
+los criterios de selección establecidos anteriormente.
+
+Las mediciones se realizan en Windows con Node.js 24.21.0.
+
+### Biblioteca de aserciones
+
+Se compara `node:assert/strict` con `expect` de Bun utilizando
+el mismo caso de prueba, runtime y ejecutor.
+
+```bash
+hyperfine --warmup 5 --runs 50 -N \
+  --command-name "node:assert/strict" \
+  "bun test benchmarks/assert.test.mjs" \
+  --command-name "Bun expect" \
+  "bun test benchmarks/expect.test.mjs"
+```
+
+![Comparación de aserciones](medidas_tests/node_assert_vs_bun_expect.png)
+
+`expect` obtiene un tiempo medio de 62.9 ms frente a los 88.0 ms
+de `node:assert/strict`, reduciendo el tiempo de ejecución un 28.5 %.
+
+Adicionalmente, se compara el rendimiento de ambas combinaciones
+de herramientas realizando un millón de aserciones.
+
+```bash
+hyperfine --warmup 3 --runs 10 -N \
+  --command-name "Node.js + assert" \
+  "node benchmarks/rendimiento_assert.mjs" \
+  --command-name "Bun + expect" \
+  "bun test benchmarks/rendimiento_bun.test.mjs"
+```
+
+![Rendimiento de aserciones](medidas_tests/rendimiento_node_assert_vs_rendimiento_bun_expect.png)
+
+Node.js obtiene un tiempo medio de 450.4 ms frente a los 450.8 ms
+de Bun. La diferencia es inferior al 0.1 %.
+
+Se selecciona `expect` por obtener el menor tiempo medio
+en la ejecución del caso de prueba.
+
+### Test runner
+
+Se compara la ejecución de los 32 tests existentes mediante
+Node.js y Bun, sin modificar su código.
+
+```bash
+hyperfine --warmup 5 --runs 50 -N \
+  --command-name "Node.js" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types --test test/*.test.mjs" \
+  --command-name "Bun" \
+  "bun test ./test/"
+```
+
+![Comparación de ejecutores](medidas_tests/node_test_vs_bun_test.png)
+
+Bun obtiene un tiempo medio de 98.6 ms frente a los 535.8 ms
+de Node.js, reduciendo el tiempo de ejecución un 81.6 %.
+
+![Ejecución de los tests con Bun](medidas_tests/tests_bun.png)
+
+Bun ejecuta correctamente los 32 tests existentes.
+
+### Framework de testing
+
+Se compara `node:test` con `bun:test` mediante los cuatro casos
+de la HU001 utilizados anteriormente, manteniendo
+`node:assert/strict` como biblioteca de aserciones.
+
+```bash
+hyperfine --warmup 5 --runs 50 -N \
+  --command-name "node:test" \
+  "node --disable-warning=ExperimentalWarning --experimental-transform-types --test benchmarks/framework_node.test.mjs" \
+  --command-name "bun:test" \
+  "bun test benchmarks/framework_bun.test.mjs"
+```
+
+![Comparación de frameworks](medidas_tests/framework_node_vs_bun.png)
+
+`bun:test` obtiene un tiempo medio de 63.3 ms frente a los
+412.7 ms de `node:test`, reduciendo el tiempo de ejecución un 84.7 %.
+
+La medición incluye el coste del runtime y del ejecutor asociado
+a cada framework.
+
+### Nueva elección
+
+Se selecciona Bun como ejecutor de tests, `bun:test` como
+framework de testing y `expect` como biblioteca de aserciones,
+al obtener menores tiempos medios en las respectivas comparaciones.
