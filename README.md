@@ -95,8 +95,6 @@ Esta tarea ejecuta los tests mediante `bun:test`, utilizando `expect` como bibli
 
 La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
 
-Esta tarea ejecuta `node --experimental-transform-types --test`, encargado de ejecutar los tests automatizados del proyecto.
-
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
