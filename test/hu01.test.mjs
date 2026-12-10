@@ -1,5 +1,4 @@
-import { describe, test } from "node:test";
-import assert from "node:assert/strict";
+import { describe, test, expect } from "bun:test";
 
 import { cargarPokedex } from "../src/datos/datos_pokemon.ts";
 import { ColeccionSituacionesCombate } from "../src/modelo/coleccion_situaciones_combate.ts";
@@ -53,7 +52,9 @@ describe("HU001: Infernape contra Rhyperior", () => {
         caso.movimiento,
       );
 
-      assert.deepEqual(coleccion.calcularRangoDanio(COMBATE), caso.esperado);
+      expect(coleccion.calcularRangoDanio(COMBATE)).toStrictEqual(
+        caso.esperado,
+      );
     });
   }
 });
