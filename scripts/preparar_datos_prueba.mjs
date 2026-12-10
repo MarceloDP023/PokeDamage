@@ -7,7 +7,7 @@ const destino = "test/datos_prueba/pokeapi";
 
 const pokemonIds = ["392", "464"];
 
-const movimientosIds = ["7", "9", "57", "76", "370", "398", "421"];
+const movimientosIds = ["7", "9", "57", "67", "76", "370", "398", "421"];
 
 const filtros = {
   "pokemon.csv": (fila) => pokemonIds.includes(fila[0]),
