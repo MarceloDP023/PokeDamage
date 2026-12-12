@@ -51,6 +51,7 @@ function crearSituacion(atacante, defensor, movimiento) {
 // ============================================================
 // POKEDEX
 // ============================================================
+// Añado esta línea para poner outdated el comnetario
 
 describe("Pokedex", () => {
   test("Rechaza un movimiento duplicado", () => {
