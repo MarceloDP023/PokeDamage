@@ -71,6 +71,30 @@ Esta lógica permitirá comparar varias decisiones dentro de una misma situació
 por ejemplo dos movimientos posibles, sin necesidad de simular un combate
 completo ni recorrer todas las combinaciones existentes en el juego.
 
+## Automatización
+
+La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
+
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante Bun.
+
+Para comprobar el código TypeScript:
+
+```bash
+bun run check
+```
+
+Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar tests.
+
+Para ejecutar los tests del proyecto:
+
+```bash
+bun run test
+```
+
+Esta tarea ejecuta los tests mediante `bun:test`, utilizando `expect` como biblioteca de aserciones.
+
+La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
+
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
@@ -90,45 +114,28 @@ organizados en milestones.
 
 [Obtención de los Datos](datos/datos.md)
 
-## Automatización
+### Instalación de Bun
 
-La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
-
-Las tareas del proyecto se definen en `package.json`.
-
-Para comprobar que el código TypeScript existente es correcto se utiliza:
+En Linux:
 
 ```bash
-npm run check
+curl -fsSL https://bun.sh/install | bash
 ```
 
-Esta tarea ejecuta `tsc --noEmit`, comprobando el código fuente sin generar archivos JavaScript ni ejecutar tests.
+En Windows, mediante PowerShell:
 
-### Instalación de Node.js y npm
-
-En Linux, utilizamos **nvm** para facilitar la instalación y gestión de versiones de Node.js.
-
-Instalamos nvm:
-
-```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```powershell
+irm bun.sh/install.ps1 | iex
 ```
 
-Una vez instalado y cargado nvm, instalamos Node.js (incluye npm):
+Comprobamos la instalación:
 
 ```bash
-nvm install --lts
-```
-
-Comprobamos la instalación (Solo como comprobación, este paso no es necesario):
-
-```bash
-node --version
-npm --version
+bun --version
 ```
 
 Instalamos las dependencias del proyecto:
 
 ```bash
-npm ci
+bun install --frozen-lockfile
 ```

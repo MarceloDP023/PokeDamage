@@ -4,4 +4,6 @@ entidad: src/modelo/coleccion_situaciones_combate.ts
 
 automatizar:
   fichero: package.json
-  orden: npm run
+  orden: bun run
+
+test: test/hu01.test.mjs

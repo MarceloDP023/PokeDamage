@@ -1,13 +1,14 @@
-
 {
   "name": "pokedamage",
   "version": "0.3.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "check": "tsc --noEmit",
-    "test": "node --test"
+    "check": "bun --bun tsc --noEmit",
+    "test": "bun test ./test/"
   },
   "devDependencies": {
-    "typescript": "^5.9.0"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
