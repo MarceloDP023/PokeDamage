@@ -113,26 +113,6 @@ organizados en milestones.
 
 [Obtención de los Datos](datos/datos.md)
 
-### Instalación de Bun
-
-En Linux:
-
-```bash
-curl -fsSL https://bun.sh/install | bash
-```
-
-En Windows, mediante PowerShell:
-
-```powershell
-irm bun.sh/install.ps1 | iex
-```
-
-Comprobamos la instalación de bun:
-
-```bash
-bun --version
-```
-
 Instalamos las dependencias del proyecto:
 
 ```bash
