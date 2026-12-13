@@ -80,7 +80,7 @@ Las tareas del proyecto se definen en `package.json` y se ejecutan mediante Bun.
 Para comprobar el código TypeScript:
 
 ```bash
-bun run check
+npm run check
 ```
 
 Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar tests.
@@ -88,10 +88,10 @@ Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar te
 Para ejecutar los tests del proyecto:
 
 ```bash
-bun run test
+npm run test
 ```
 
-Esta tarea ejecuta los tests mediante `bun:test`, utilizando `expect` como biblioteca de aserciones.
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante npm.
 
 La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
 
@@ -130,11 +130,11 @@ irm bun.sh/install.ps1 | iex
 Comprobamos la instalación:
 
 ```bash
-bun --version
+npm --version
 ```
 
 Instalamos las dependencias del proyecto:
 
 ```bash
-bun install --frozen-lockfile
+npm ci
 ```
