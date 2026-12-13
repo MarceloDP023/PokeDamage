@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "bun --bun tsc --noEmit",
+    "check": "tsc --noEmit",
     "test": "bun test ./test/"
   },
   "devDependencies": {
