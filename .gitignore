@@ -70,3 +70,5 @@ Testing/
 
 node_modules
 pnpm-lock.yaml
+
+benchmarks/
