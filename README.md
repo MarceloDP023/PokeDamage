@@ -127,7 +127,7 @@ En Windows, mediante PowerShell:
 irm bun.sh/install.ps1 | iex
 ```
 
-Comprobamos la instalación de npm:
+Comprobamos la instalación de bun:
 
 ```bash
 bun --version
