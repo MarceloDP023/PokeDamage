@@ -2,8 +2,7 @@
 
 ## Entorno de pruebas
 
-Las mediciones se realizan en Windows con Hyperfine,
-Node.js 24.21.0 y Bun 1.4.5.
+Las mediciones se realizan en Windows con Hyperfine.
 
 ## Biblioteca de aserciones
 
