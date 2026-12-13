@@ -95,6 +95,12 @@ Esta tarea ejecuta los tests mediante `bun:test`.
 
 La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
 
+Instalamos las dependencias del proyecto:
+
+```bash
+npm ci
+```
+
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
@@ -112,9 +118,3 @@ organizados en milestones.
 ## Datos
 
 [Obtención de los Datos](datos/datos.md)
-
-Instalamos las dependencias del proyecto:
-
-```bash
-npm ci
-```
