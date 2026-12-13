@@ -104,7 +104,6 @@ organizados en milestones.
 - [Personas Involucradas en los Problemas](docs/personas.md)
 - [User Journey](docs/user_journey.md)
 - [Historias de usuario](docs/historias_usuario.md)
-- [Milestones](docs/milestones.md)
 
 ## Configuración de GIT
 
