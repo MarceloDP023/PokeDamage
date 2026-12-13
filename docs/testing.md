@@ -1,129 +1,86 @@
 # Elección de herramientas de testing
 
+Las mediciones se realizan en Windows con Hyperfine,
+Node.js 24.21.0 y Bun 1.4.5.
+
 ## Biblioteca de aserciones
 
-Se buscan bibliotecas compatibles con TypeScript que permitan
-comprobar valores, estructuras de datos y excepciones.
+Se comparan node:assert/strict, Chai y expect mediante 50
+ejecuciones y 5 de calentamiento.
 
-Se comparan `node:assert/strict`, Chai y `expect` de Bun.
-Se seleccionará la biblioteca con menor tiempo medio tras
-50 ejecuciones y 5 de calentamiento.
+Si la diferencia es inferior al 5 %, se realizan un millón
+de aserciones de igualdad profunda, con 10 ejecuciones
+y 3 de calentamiento.
 
-Si la diferencia entre las medias es inferior al 5 %, se comparará
-el tiempo necesario para realizar un millón de aserciones de igualdad
-profunda, mediante 10 ejecuciones y 3 de calentamiento.
+- node:assert/strict: 230.9 ms.
+- Chai: 231.6 ms.
 
-### Comparación de node:assert/strict y Chai
+![Comparación](medidas_tests/node_assert_vs_chai.png)
 
-Se utiliza `node:test` como ejecutor.
+Al ser la diferencia inferior al 5 %, se realiza el desempate.
 
-![Comparación de aserciones](medidas_tests/node_assert_vs_chai.png)
+- node:assert/strict: 242.0 ms.
+- Chai: 5362.7 ms.
 
-Node obtiene una media de 230.9 ms frente a los 231.6 ms de Chai.
-Al ser la diferencia del 0.3 %, se aplica el segundo criterio.
+![Desempate](medidas_tests/rendimiento_node_assert_vs_rendimiento_chai.png)
 
-![Rendimiento de las aserciones](medidas_tests/rendimiento_node_assert_vs_rendimiento_chai.png)
+Se compara assert con expect utilizando Bun como ejecutor.
 
-`node:assert/strict` obtiene un tiempo medio de 242.0 ms frente
-a los 5362.7 ms de Chai.
+- assert: 88.0 ms.
+- expect: 62.9 ms.
 
-### Comparación de node:assert/strict y expect
+![Comparación](medidas_tests/node_assert_vs_bun_expect.png)
 
-Se utiliza Bun como runtime y ejecutor, manteniendo el mismo
-caso de prueba.
+Con un millón de aserciones, las combinaciones Node con assert
+y Bun con expect obtienen 450.4 y 450.8 ms respectivamente.
 
-![Comparación de aserciones](medidas_tests/node_assert_vs_bun_expect.png)
-
-`expect` obtiene un tiempo medio de 62.9 ms frente a los 88.0 ms
-de `node:assert/strict`, reduciendo el tiempo de ejecución un 28.5 %.
-
-Adicionalmente, se compara el rendimiento de las combinaciones
-Node.js con `assert` y Bun con `expect` mediante un millón de
-aserciones de igualdad profunda.
-
-![Rendimiento de aserciones](medidas_tests/rendimiento_node_assert_vs_rendimiento_bun_expect.png)
-
-Node.js obtiene un tiempo medio de 450.4 ms frente a los 450.8 ms
-de Bun, con una diferencia inferior al 0.1 %.
-
-### Elección
-
-Se selecciona `expect` por obtener el menor tiempo medio
-en la comparación realizada bajo Bun.
+![Rendimiento](medidas_tests/rendimiento_node_assert_vs_rendimiento_bun_expect.png)
 
 ## Test runner
 
-Se buscan ejecutores compatibles con TypeScript que permitan
-automatizar la ejecución de los tests del proyecto.
+Se compara el tiempo medio de ejecución tras 50 ejecuciones
+y 5 de calentamiento.
 
-Se comparan `node:test`, Vitest y el ejecutor de Bun.
-Se seleccionará el que obtenga el menor tiempo medio tras
+- node:test: 233.2 ms.
+- Vitest: 610.0 ms.
+
+![Comparación](medidas_tests/node_test_vs_vitest.png)
+
+Se comparan Node y Bun ejecutando los mismos 32 tests.
+
+- Node: 535.8 ms.
+- Bun: 98.6 ms.
+
+![Comparación](medidas_tests/node_test_vs_bun_test.png)
+
+## Framework
+
+Se compara la ejecución de cuatro casos de la HU001 mediante
 50 ejecuciones y 5 de calentamiento.
 
-### Comparación de node:test y Vitest
+En caso de una diferencia inferior al 5 %, se considera
+el número de líneas de código no vacías.
 
-Se mantiene `node:assert/strict` como biblioteca de aserciones.
+- node:test: 227.4 ms.
+- Mocha: 330.4 ms.
+- Vitest: 600.9 ms.
 
-![Comparación de ejecutores](medidas_tests/node_test_vs_vitest.png)
+![Comparación](medidas_tests/comparativa_frameworks_node_vs_vitest_vs_mocha.png)
 
-`node:test` obtiene un tiempo medio de 233.2 ms frente a los
-610.0 ms de Vitest.
+Se compara node:test con bun:test.
 
-### Comparación de Node.js y Bun
+- node:test: 412.7 ms.
+- bun:test: 63.3 ms.
 
-Se ejecutan los mismos 32 tests mediante Node.js y Bun,
-sin modificar su código.
-
-![Comparación de ejecutores](medidas_tests/node_test_vs_bun_test.png)
-
-Bun obtiene un tiempo medio de 98.6 ms frente a los 535.8 ms
-de Node.js, reduciendo el tiempo de ejecución un 81.6 %.
-
-### Elección
-
-Se selecciona el ejecutor de Bun por obtener un menor tiempo
-medio de ejecución frente a Node.js, que obtuvo mejores resultados
-que Vitest en la comparación anterior.
-
-## Framework de testing
-
-Se buscan frameworks compatibles con TypeScript que permitan
-agrupar y parametrizar pruebas y utilizar hooks de preparación.
-
-Se comparan `node:test`, Vitest, Mocha y `bun:test` mediante
-una suite de cuatro casos de la HU001, utilizando
-`node:assert/strict` como biblioteca de aserciones.
-
-Se seleccionará el framework con menor tiempo medio tras
-50 ejecuciones y 5 de calentamiento.
-
-Si la diferencia entre las dos mejores alternativas es inferior
-al 5 %, se seleccionará la que requiera menos líneas de código
-no vacías.
-
-### Comparación de node:test, Vitest y Mocha
-
-![Comparación de frameworks](medidas_tests/comparativa_frameworks_node_vs_vitest_vs_mocha.png)
-
-`node:test` obtiene un tiempo medio de 227.4 ms, frente a los
-330.4 ms de Mocha y los 600.9 ms de Vitest.
-
-### Comparación de node:test y bun:test
-
-![Comparación de frameworks](medidas_tests/framework_node_vs_bun.png)
-
-`bun:test` obtiene un tiempo medio de 63.3 ms frente a los
-412.7 ms de `node:test`, reduciendo el tiempo de ejecución un 84.7 %.
-
-La medición incluye el coste del runtime y del ejecutor asociado
-a cada framework.
-
-### Elección
-
-Se selecciona `bun:test` por obtener un menor tiempo medio
-de ejecución frente a `node:test`, que obtuvo mejores resultados
-que Vitest y Mocha en la comparación anterior.
+![Comparación](medidas_tests/framework_node_vs_bun.png)
 
 ## Referencias
 
-[Pruebas realizadas para las comparaciones](https://github.com/MarceloDP023/PokeDamage/tree/8261c30/benchmarks)
+[Pruebas realizadas](https://github.com/MarceloDP023/PokeDamage/tree/8261c30/benchmarks)
+
+## Elección
+
+Se selecciona `expect` como biblioteca de aserciones, `bun:test`
+como framework de testing y Bun como test runner, al obtener
+los menores tiempos medios de ejecución en sus respectivas
+comparaciones frente a Node.js.
