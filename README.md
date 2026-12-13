@@ -75,7 +75,7 @@ completo ni recorrer todas las combinaciones existentes en el juego.
 
 La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
 
-Las tareas del proyecto se definen en `package.json` y se ejecutan mediante Bun.
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante npm.
 
 Para comprobar el código TypeScript:
 
@@ -91,7 +91,7 @@ Para ejecutar los tests del proyecto:
 npm run test
 ```
 
-Las tareas del proyecto se definen en `package.json` y se ejecutan mediante npm.
+Esta tarea ejecuta los tests mediante `bun:test`.
 
 La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
 
@@ -127,10 +127,10 @@ En Windows, mediante PowerShell:
 irm bun.sh/install.ps1 | iex
 ```
 
-Comprobamos la instalación:
+Comprobamos la instalación de npm:
 
 ```bash
-npm --version
+bun --version
 ```
 
 Instalamos las dependencias del proyecto:
