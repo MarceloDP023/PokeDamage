@@ -6,10 +6,19 @@ Las mediciones se realizan en Windows con Hyperfine.
 
 ## Biblioteca de aserciones
 
+### Herramientas consideradas
+
+- node:assert/strict.
+- Chai.
+- expect (bun).
+
+### Criterios de comparación
+
+- Tiempo medio de ejecución.
+- Rendimiento de un millón de aserciones de igualdad
+  profunda en caso de una diferencia inferior al 5 %.
+
 Se realizan 50 ejecuciones y 5 de calentamiento.
-Si la diferencia es inferior al 5 %, se realizan un millón
-de aserciones de igualdad profunda, con 10 ejecuciones
-y 3 de calentamiento.
 
 - node:assert/strict: 230,9 ms.
 - Chai: 231,6 ms.
@@ -17,6 +26,9 @@ y 3 de calentamiento.
 ![Comparación](medidas_tests/node_assert_vs_chai.png)
 
 Desempate:
+
+Se realizan un millón de aserciones de igualdad profunda,
+con 10 ejecuciones y 3 de calentamiento.
 
 - node:assert/strict: 242,0 ms.
 - Chai: 5362,7 ms.
@@ -34,6 +46,16 @@ Se selecciona expect por su menor tiempo de ejecución
 utilizando Bun (62,9 ms frente a 88,0 ms).
 
 ## Test runner
+
+### Herramientas consideradas
+
+- Node.js.
+- Vitest.
+- Bun.
+
+### Criterios de comparación
+
+- Tiempo medio de ejecución de los mismos tests.
 
 Se realizan 50 ejecuciones y 5 de calentamiento.
 
@@ -53,9 +75,21 @@ Se selecciona Bun por su menor tiempo de ejecución.
 
 ## Framework
 
+### Herramientas consideradas
+
+- node:test.
+- Mocha.
+- Vitest.
+- bun:test.
+
+### Criterios de comparación
+
+- Tiempo medio de ejecución.
+- Número de líneas de código no vacías en caso
+  de una diferencia inferior al 5 % (No se da nunca el caso).
+
 Se realizan 50 ejecuciones y 5 de calentamiento sobre
-cuatro casos de la HU001. Si la diferencia es inferior
-al 5 %, se considera el número de líneas de código no vacías.
+cuatro casos de la HU001.
 
 - node:test: 227,4 ms.
 - Mocha: 330,4 ms.
