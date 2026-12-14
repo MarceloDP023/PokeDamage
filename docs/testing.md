@@ -4,7 +4,17 @@
 
 Las mediciones se realizan en Windows con Hyperfine.
 
+## Criterios de búsqueda
+
+- Compatibilidad con npm como gestor de dependencias y tareas.
+- Instalación mediante npm ci, sin comandos adicionales.
+
 ## Biblioteca de aserciones
+
+### Criterios de búsqueda
+
+- Permitir comprobar valores, igualdad profunda (para poder realizar
+  el desempate) y excepciones.
 
 ### Herramientas consideradas
 
@@ -47,6 +57,10 @@ utilizando Bun (62,9 ms frente a 88,0 ms).
 
 ## Test runner
 
+### Criterios de búsqueda
+
+- Permitir la ejecución de tests del proyecto TypeScript.
+
 ### Herramientas consideradas
 
 - Node.js.
@@ -74,6 +88,10 @@ Comparación ejecutando 32 tests:
 Se selecciona Bun por su menor tiempo de ejecución.
 
 ## Framework
+
+### Criterios de búsqueda
+
+- Permitir definir y agrupar casos de prueba.
 
 ### Herramientas consideradas
 
