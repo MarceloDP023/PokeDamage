@@ -23,22 +23,22 @@ const COMBATE = "combate1";
 describe("HU001: Infernape contra Rhyperior", () => {
   const casos = [
     {
-      nombre: "Puño Trueno: sin efecto",
+      nombre: "Puño Trueno: sin efecto [0-0] PS",
       movimiento: PUNIO_TRUENO,
       esperado: { minimo: 0, maximo: 0 },
     },
     {
-      nombre: "Puño Fuego: poco eficaz",
+      nombre: "Puño Fuego: poco eficaz [18-21] PS",
       movimiento: PUNIO_FUEGO,
       esperado: { minimo: 18, maximo: 21 },
     },
     {
-      nombre: "Garra Umbría: eficaz",
+      nombre: "Garra Umbría: eficaz [22-27] PS",
       movimiento: GARRA_UMBRIA,
       esperado: { minimo: 22, maximo: 27 },
     },
     {
-      nombre: "A Bocajarro: muy eficaz",
+      nombre: "A Bocajarro: muy eficaz [114-134] PS",
       movimiento: A_BOCAJARRO,
       esperado: { minimo: 114, maximo: 134 },
     },
