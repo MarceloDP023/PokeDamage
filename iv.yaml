@@ -6,4 +6,4 @@ automatizar:
   fichero: package.json
   orden: npm run
 
-test: test/hu01.test.mjs
+test: test/hu01.test.ts
