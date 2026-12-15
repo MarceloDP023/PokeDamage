@@ -74,3 +74,4 @@ pnpm-lock.yaml
 scripts/preparar_datos_prueba.mjs
 
 benchmarks/
+test/dominio.test.ts
