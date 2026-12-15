@@ -40,7 +40,11 @@ const configuracionBasica = {
   },
 };
 
-function crearSituacion(atacante, defensor, movimiento) {
+function crearSituacion(
+  atacante: number,
+  defensor: number,
+  movimiento: number,
+) {
   return new SituacionCombate(
     pokedex.obtenerPokemon(atacante),
     pokedex.obtenerPokemon(defensor),
