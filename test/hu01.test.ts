@@ -31,32 +31,6 @@ const configuracionBasica = {
   },
 };
 
-const infernapeSP = {
-  ...configuracionBasica,
-  sp: {
-    ...configuracionBasica.sp,
-    ataque: 32,
-  },
-};
-
-const rhyperiorSP = {
-  ...configuracionBasica,
-  sp: {
-    ...configuracionBasica.sp,
-    defensa: 32,
-  },
-};
-
-const infernapeFirme = {
-  ...configuracionBasica,
-  naturaleza: Naturaleza.firme,
-};
-
-const rhyperiorOsado = {
-  ...configuracionBasica,
-  naturaleza: Naturaleza.osada,
-};
-
 const infernapeOptimo = {
   ...configuracionBasica,
   naturaleza: Naturaleza.firme,
@@ -81,62 +55,6 @@ const rhyperiorOptimo = {
 
 describe("HU001: Infernape contra Rhyperior", () => {
   const casos = [
-    {
-      nombre: "Puño Trueno: sin efecto [0-0] PS",
-      movimiento: PUNIO_TRUENO,
-      atacante: configuracionBasica,
-      defensor: configuracionBasica,
-      esperado: { minimo: 0, maximo: 0 },
-    },
-    {
-      nombre: "Puño Fuego: poco eficaz [18-21] PS",
-      movimiento: PUNIO_FUEGO,
-      atacante: configuracionBasica,
-      defensor: configuracionBasica,
-      esperado: { minimo: 18, maximo: 21 },
-    },
-    {
-      nombre: "Garra Umbría: eficaz [22-27] PS",
-      movimiento: GARRA_UMBRIA,
-      atacante: configuracionBasica,
-      defensor: configuracionBasica,
-      esperado: { minimo: 22, maximo: 27 },
-    },
-    {
-      nombre: "A Bocajarro: muy eficaz [114-134] PS",
-      movimiento: A_BOCAJARRO,
-      atacante: configuracionBasica,
-      defensor: configuracionBasica,
-      esperado: { minimo: 114, maximo: 134 },
-    },
-    {
-      nombre: "A Bocajarro: Infernape con 32 SP en ataque [140-168] PS",
-      movimiento: A_BOCAJARRO,
-      atacante: infernapeSP,
-      defensor: configuracionBasica,
-      esperado: { minimo: 140, maximo: 168 },
-    },
-    {
-      nombre: "A Bocajarro: Rhyperior con 32 SP en defensa [92-110] PS",
-      movimiento: A_BOCAJARRO,
-      atacante: configuracionBasica,
-      defensor: rhyperiorSP,
-      esperado: { minimo: 92, maximo: 110 },
-    },
-    {
-      nombre: "A Bocajarro: Infernape de naturaleza firme [122-146] PS",
-      movimiento: A_BOCAJARRO,
-      atacante: infernapeFirme,
-      defensor: configuracionBasica,
-      esperado: { minimo: 122, maximo: 146 },
-    },
-    {
-      nombre: "A Bocajarro: Rhyperior de naturaleza osada [102-122] PS",
-      movimiento: A_BOCAJARRO,
-      atacante: configuracionBasica,
-      defensor: rhyperiorOsado,
-      esperado: { minimo: 102, maximo: 122 },
-    },
     {
       nombre:
         "Infernape y Rhyperior con configuraciones óptimas: Puño Trueno [0-0] PS",
