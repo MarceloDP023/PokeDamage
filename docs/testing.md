@@ -126,4 +126,4 @@ Se selecciona bun:test por su menor tiempo de ejecución.
 
 ## Referencias
 
-[Pruebas realizadas](https://github.com/MarceloDP023/PokeDamage/tree/8261c30/benchmarks)
+[Pruebas realizadas](https://github.com/MarceloDP023/PokeDamage/tree/e1022f87/benchmarks)
