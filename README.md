@@ -71,6 +71,36 @@ Esta lógica permitirá comparar varias decisiones dentro de una misma situació
 por ejemplo dos movimientos posibles, sin necesidad de simular un combate
 completo ni recorrer todas las combinaciones existentes en el juego.
 
+## Automatización
+
+La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
+
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante npm.
+
+Para comprobar el código TypeScript:
+
+```bash
+npm run check
+```
+
+Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar tests.
+
+Para ejecutar los tests del proyecto:
+
+```bash
+npm run test
+```
+
+Esta tarea ejecuta los tests mediante `bun:test`.
+
+La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
+
+Instalamos las dependencias del proyecto:
+
+```bash
+npm ci
+```
+
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
@@ -80,7 +110,6 @@ organizados en milestones.
 - [Personas Involucradas en los Problemas](docs/personas.md)
 - [User Journey](docs/user_journey.md)
 - [Historias de usuario](docs/historias_usuario.md)
-- [Milestones](docs/milestones.md)
 
 ## Configuración de GIT
 
@@ -89,46 +118,3 @@ organizados en milestones.
 ## Datos
 
 [Obtención de los Datos](datos/datos.md)
-
-## Automatización
-
-La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
-
-Las tareas del proyecto se definen en `package.json`.
-
-Para comprobar que el código TypeScript existente es correcto se utiliza:
-
-```bash
-npm run check
-```
-
-Esta tarea ejecuta `tsc --noEmit`, comprobando el código fuente sin generar archivos JavaScript ni ejecutar tests.
-
-### Instalación de Node.js y npm
-
-En Linux, utilizamos **nvm** para facilitar la instalación y gestión de versiones de Node.js.
-
-Instalamos nvm:
-
-```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-```
-
-Una vez instalado y cargado nvm, instalamos Node.js (incluye npm):
-
-```bash
-nvm install --lts
-```
-
-Comprobamos la instalación (Solo como comprobación, este paso no es necesario):
-
-```bash
-node --version
-npm --version
-```
-
-Instalamos las dependencias del proyecto:
-
-```bash
-npm ci
-```

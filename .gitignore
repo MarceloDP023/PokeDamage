@@ -68,7 +68,9 @@ vcpkg_installed/
 Testing/
 .cache/
 
+node_modules
 pnpm-lock.yaml
-yarn.lock
 
-node_modules/
+scripts/preparar_datos_prueba.mjs
+benchmarks/
+test/dominio.test.ts
