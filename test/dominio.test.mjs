@@ -48,11 +48,6 @@ function crearSituacion(atacante, defensor, movimiento) {
   );
 }
 
-// ============================================================
-// POKEDEX
-// ============================================================
-// Añado esta línea para poner outdated el comnetario
-
 describe("Pokedex", () => {
   test("Rechaza un movimiento duplicado", () => {
     const pokedex = new Pokedex();
@@ -165,10 +160,6 @@ describe("Pokedex", () => {
   });
 });
 
-// ============================================================
-// POKEMON
-// ============================================================
-
 describe("Pokemon", () => {
   const casos = [
     {
@@ -211,10 +202,6 @@ describe("Pokemon", () => {
     });
   }
 });
-
-// ============================================================
-// MOVIMIENTO
-// ============================================================
 
 describe("Movimiento", () => {
   test("Aplica STAB cuando el movimiento comparte tipo", () => {
@@ -273,10 +260,6 @@ describe("Movimiento", () => {
     });
   }
 });
-
-// ============================================================
-// SITUACION DE COMBATE
-// ============================================================
 
 describe("SituacionCombate", () => {
   const casosInvalidos = [
@@ -389,10 +372,6 @@ describe("SituacionCombate", () => {
     });
   });
 });
-
-// ============================================================
-// COLECCION DE SITUACIONES DE COMBATE
-// ============================================================
 
 describe("ColeccionSituacionesCombate", () => {
   test("Rechaza una situación duplicada", () => {
