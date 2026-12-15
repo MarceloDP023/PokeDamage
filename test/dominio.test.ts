@@ -12,11 +12,10 @@ import { CategoriaMovimiento } from "../src/modelo/movimiento.ts";
 const pokedex = cargarPokedex(
   fileURLToPath(new URL("./datos_prueba/pokeapi", import.meta.url)),
 );
-// Pokémon
+
 const INFERNAPE = 392;
 const RHYPERIOR = 464;
 
-// Movimientos
 const PUNIO_FUEGO = 7;
 const PUNIO_TRUENO = 9;
 const SURF = 57;
