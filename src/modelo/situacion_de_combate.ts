@@ -2,22 +2,18 @@ import { Pokemon } from "./pokemon.ts";
 import { Movimiento, CategoriaMovimiento } from "./movimiento.ts";
 import { Naturaleza, Estadistica } from "./naturaleza.ts";
 
-// Restricciones de los puntos de entrenamiento
 const SP_MINIMOS = 0;
 const SP_MAXIMOS = 32;
 const SP_TOTALES_MAXIMOS = 66;
 
-// Fórmula de daño base para Pokémon de nivel 50
 const FACTOR_NIVEL = 22;
 const DIVISOR_DANIO = 50;
 const BONIFICACION_DANIO = 2;
 
-// Factor aleatorio
 const PORCENTAJE_MINIMO_DANIO = 85;
 const PORCENTAJE_MAXIMO_DANIO = 100;
 const PORCENTAJE_TOTAL = 100;
 
-// Redondeo
 const AJUSTE_REDONDEO = 0.5;
 
 type PuntosEntrenamiento = {
