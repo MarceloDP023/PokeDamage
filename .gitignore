@@ -71,4 +71,6 @@ Testing/
 node_modules
 pnpm-lock.yaml
 
+scripts/preparar_datos_prueba.mjs
+
 benchmarks/
