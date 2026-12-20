@@ -8,7 +8,7 @@ WORKDIR /app
 
 COPY --chown=node:node package.json package-lock.json ./
 
-RUN npm ci
+RUN npm ci && npm cache clean --force && rm package.json package-lock.json
 
 ENV PATH="/app/node_modules/.bin:${PATH}"
 
