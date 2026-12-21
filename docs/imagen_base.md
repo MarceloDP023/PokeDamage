@@ -2,51 +2,74 @@
 
 ## Criterios de búsqueda
 
-- Última versión LTS de Node.js.
-- Compatibilidad con `npm ci` y `npm run test`.
+- Imágenes oficiales de Bun.
+- Imágenes de Bun mantenidas por terceros.
+- Imágenes de sistemas operativos sobre las que instalar Bun.
+
+Se consultan los repositorios de [Bun](https://github.com/oven-sh/bun),
+[TundraSoft](https://github.com/TundraSoft/bun) e
+[ImBIOS](https://github.com/ImBIOS/bun-node).
+
+## Criterios de aceptación
+
+- Última versión estable de Bun.
 - Dockerfile público.
+- Ejecución de los tests sin privilegios y con los fuentes en modo de solo lectura.
 
-Se consultan las imágenes de [Node.js](https://github.com/nodejs/docker-node)
-y [Dockette](https://github.com/dockette/nodejs).
-
-![Comprobación de la versión LTS](medidas_docker/versiones.png)
+![Comprobación de versiones](medidas_docker/versiones.png)
 
 ## Criterios de comparación
 
-- Menor tiempo medio de ejecución del contenedor con los cuatro tests de la HU001.
-- Menor tamaño de la imagen construida si la diferencia de tiempo respecto a la más rápida es inferior al 5 %.
+- Tiempo medio de ejecución del contenedor con los tests de la HU001.
+- Tamaño de la imagen si la diferencia respecto a la más rápida es inferior al 5 %.
 
-Se utiliza el mismo [Dockerfile](https://github.com/MarceloDP023/PokeDamage/blob/7dd438dc015b129eedf668cab30f4b4f1477aeff/Dockerfile)
-cambiando solo la imagen base. Se realizan 30 mediciones y 5 ejecuciones
-de calentamiento por imagen con Hyperfine.
+## Entorno de pruebas
 
-### Ejecución con los tests de la HU001
+Las mediciones se realizan en Docker con Bun 1.5.0 y Hyperfine
+(30 mediciones y 5 calentamientos por imagen).
 
-- `node:lts` — 1,368 s.
-- `node:lts-slim` — 1,261 s.
-- `node:lts-alpine` — 1,413 s.
+## oven/bun:slim
 
-![Comparación con Hyperfine](medidas_docker/ejecucion.png)
+- Ejecución de los tests: 531,7 ± 16,8 ms.
+- Arranque: 474,5 ± 22,7 ms.
+- Tamaño: 115,77 MB.
 
-### Arranque sin tests
+## oven/bun:alpine
 
-Con `docker run --rm <imagen> true`, la diferencia máxima entre las medias
-es del 0,54 %. El arranque ya está incluido en la medición con los tests,
-por lo que se usa solo como referencia.
+- Ejecución de los tests: 539,7 ± 36,0 ms.
+- Arranque: 469,3 ± 20,1 ms.
+- Tamaño: 82,02 MB.
 
-![Tiempo de arranque sin tests](medidas_docker/arranque.png)
+## tundrasoft/bun:latest
 
-### Tamaño de la imagen
+- Ejecución de los tests: 541,5 ± 24,7 ms.
+- Arranque: 466,2 ± 24,2 ms.
+- Tamaño: 86,24 MB.
 
-Se mide el tamaño de cada imagen construida con `docker image inspect`.
+## debian:stable-slim
 
-- `node:lts` — 565,57 MB.
-- `node:lts-slim` — 205,92 MB.
-- `node:lts-alpine` — 175,72 MB.
+[Dockerfile utilizado](https://github.com/MarceloDP023/PokeDamage/blob/6b2b8155402f9671630742dd6fc9df125fc6e3ad/docs/medidas_docker/Dockerfile.debian)
 
-![Tamaño de las imágenes construidas](medidas_docker/tamano.png)
+- Ejecución de los tests: 546,5 ± 48,8 ms.
+- Arranque: 460,6 ± 24,4 ms.
+- Tamaño: 111,66 MB.
+
+## alpine:latest
+
+[Dockerfile utilizado](https://github.com/MarceloDP023/PokeDamage/blob/6b2b8155402f9671630742dd6fc9df125fc6e3ad/docs/medidas_docker/Dockerfile.alpine)
+
+- Ejecución de los tests: 532,2 ± 28,9 ms.
+- Arranque: 460,4 ± 21,1 ms.
+- Tamaño: 78,98 MB.
+
+## Mediciones
+
+- [Ejecución de los tests](medidas_docker/ejecucion.png)
+- [Tiempo de arranque](medidas_docker/arranque.png)
+- [Tamaño de las imágenes](medidas_docker/tamano.png)
 
 ## Elección
 
-Se selecciona `node:lts-slim` por su menor tiempo medio de ejecución.
-En ambos casos la diferencia supera el 5 %, por lo que no se aplica el desempate.
+Todas las imágenes presentan diferencias inferiores al 5 % en el
+tiempo medio de ejecución. Se selecciona alpine:latest instalando
+Bun por presentar el menor tamaño (78,98 MB).
