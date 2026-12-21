@@ -103,11 +103,17 @@ La elección de las herramientas de testing se justifica en [docs/testing.md](do
 
 ## Contenedor de pruebas
 
+Actualmente se dispone de la lógica de negocio y los tests de la HU001.
+
 La elección de la imagen base se justifica en [docs/imagen_base.md](docs/imagen_base.md).
 
 La imagen se construye mediante el [Dockerfile](Dockerfile) y está disponible en [Docker Hub](https://hub.docker.com/r/mdp2004/pokedamage).
 
-La publicación se automatiza mediante [GitHub Actions](.github/workflows/docker-publish.yml) cuando se modifica `Dockerfile`, `package.json` o `package-lock.json` en la rama `main`.
+```bash
+docker run --rm -u 1001 -t -v "$(pwd):/app/test:ro" mdp2004/pokedamage
+```
+
+La publicación se automatiza mediante [GitHub Actions](.github/workflows/docker-publish.yml) cuando se modifica el Dockerfile o el workflow en main y semanalmente.
 
 ## Planificación
 
