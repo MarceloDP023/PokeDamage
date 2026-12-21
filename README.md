@@ -115,6 +115,10 @@ docker run --rm -u 1001 -t -v "$(pwd):/app/test:ro" mdp2004/pokedamage
 
 La publicación se automatiza mediante [GitHub Actions](.github/workflows/docker-publish.yml) cuando se modifica el Dockerfile o el workflow en main y semanalmente.
 
+## Estado del proyecto
+
+Actualmente se calcula el intervalo de daño de los cuatro movimientos de Infernape contra Rhyperior con configuraciones óptimas (HU001). Se dispone de un entorno reproducible para ejecutar los tests.
+
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
