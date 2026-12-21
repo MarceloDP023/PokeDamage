@@ -6,8 +6,8 @@ Las mediciones se realizan en Windows con Hyperfine.
 
 ## Criterios de búsqueda
 
-- Compatibilidad con npm como gestor de dependencias y tareas.
-- Instalación mediante npm ci, sin comandos adicionales.
+- Compatibilidad con el gestor de dependencias y tareas del proyecto.
+- Instalación sin comandos adicionales.
 
 ## Biblioteca de aserciones
 
