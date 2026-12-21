@@ -75,12 +75,18 @@ completo ni recorrer todas las combinaciones existentes en el juego.
 
 La comparación y justificación de las herramientas utilizadas para automatizar el proyecto se encuentra en [docs/automatizacion.md](docs/automatizacion.md).
 
-Las tareas del proyecto se definen en `package.json` y se ejecutan mediante npm.
+Las tareas del proyecto se definen en `package.json` y se ejecutan mediante Bun.
+
+Instalamos las dependencias del proyecto:
+
+```bash
+bun install --frozen-lockfile
+```
 
 Para comprobar el código TypeScript:
 
 ```bash
-npm run check
+bun run check
 ```
 
 Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar tests.
@@ -88,18 +94,12 @@ Esta tarea ejecuta `tsc --noEmit` sin generar archivos JavaScript ni ejecutar te
 Para ejecutar los tests del proyecto:
 
 ```bash
-npm run test
+bun run test
 ```
 
 Esta tarea ejecuta los tests mediante `bun:test`.
 
 La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
-
-Instalamos las dependencias del proyecto:
-
-```bash
-npm ci
-```
 
 ## Planificación
 
