@@ -4,11 +4,12 @@ on:
   push:
     branches:
       - main
+      - Objetivo-5
     paths:
       - Dockerfile
-      - package.json
-      - package-lock.json
-
+      - .github/workflows/docker-publish.yml
+  schedule:
+    - cron: "0 4 * * 1"
 permissions:
   contents: read
 
