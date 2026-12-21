@@ -1,0 +1,25 @@
+name: Actualizar descripción de Docker Hub
+
+on:
+  push:
+    branches:
+      - main
+      - Objetivo-5
+    paths:
+      - README.md
+      - .github/workflows/dockerhub-description.yml
+
+permissions:
+  contents: read
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: mdp2004/pokedamage
+          enable-url-completion: true
