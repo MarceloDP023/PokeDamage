@@ -109,6 +109,8 @@ La elección de la imagen base se justifica en [docs/imagen_base.md](docs/imagen
 
 La imagen se publica en [Docker Hub](https://hub.docker.com/r/mdp2004/pokedamage), donde también se actualiza el README mediante [GitHub Actions](.github/workflows/dockerhub-description.yml).
 
+Para ejecutar los tests desde la raíz del proyecto:
+
 ```bash
 docker run --rm -u 1001 -t -v "$(pwd):/app/test:ro" mdp2004/pokedamage
 ```
