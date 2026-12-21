@@ -1,17 +1,17 @@
-FROM node:lts-slim
+FROM alpine:latest AS descarga
 
-RUN mkdir -p /app && chown node:node /app
+RUN apk add --no-cache curl unzip \
+    && curl -fsSL https://github.com/oven-sh/bun/releases/latest/download/bun-linux-x64-musl.zip -o bun.zip \
+    && unzip bun.zip
 
-USER node
+FROM alpine:latest
 
-WORKDIR /app
+RUN apk add --no-cache libgcc libstdc++ \
+    && adduser -D bun
 
-COPY --chown=node:node package.json package-lock.json ./
+COPY --from=descarga /bun-linux-x64-musl/bun /usr/local/bin/bun
 
-RUN npm ci && npm cache clean --force && rm package.json package-lock.json
-
-ENV PATH="/app/node_modules/.bin:${PATH}"
-
+USER bun
 WORKDIR /app/test
 
-CMD ["npm", "run", "test"]
+CMD ["bun", "run", "test"]
