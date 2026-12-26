@@ -101,6 +101,26 @@ Esta tarea ejecuta los tests mediante `bun:test`.
 
 La elección de las herramientas de testing se justifica en [docs/testing.md](docs/testing.md).
 
+## Contenedor de pruebas
+
+Actualmente se dispone de la lógica de negocio y los tests de la HU001.
+
+La elección de la imagen base se justifica en [docs/imagen_base.md](docs/imagen_base.md).
+
+La imagen se publica en [Docker Hub](https://hub.docker.com/r/mdp2004/pokedamage), donde también se actualiza el README mediante [GitHub Actions](.github/workflows/dockerhub-description.yml).
+
+Para ejecutar los tests desde la raíz del proyecto:
+
+```bash
+docker run --rm -u 1001 -t -v "$(pwd):/app/test:ro" mdp2004/pokedamage
+```
+
+La publicación se automatiza mediante [GitHub Actions](.github/workflows/docker-publish.yml) cuando se modifica el Dockerfile o el workflow en main.
+
+## Estado del proyecto
+
+Actualmente se calcula el intervalo de daño de los cuatro movimientos de Infernape contra Rhyperior con configuraciones óptimas (HU001). Se dispone de un entorno reproducible para ejecutar los tests.
+
 ## Planificación
 
 La planificación inicial del proyecto se ha realizado a partir del recorrido del
