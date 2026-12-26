@@ -48,7 +48,7 @@ Las mediciones se realizan en Docker con Bun 1.5.0 y Hyperfine
 
 ## debian:stable-slim
 
-[Dockerfile utilizado](https://github.com/MarceloDP023/PokeDamage/blob/6b2b8155402f9671630742dd6fc9df125fc6e3ad/docs/medidas_docker/Dockerfile.debian)
+[Dockerfile utilizado](https://github.com/MarceloDP023/PokeDamage/blob/df4d61ba4aa62a56b644e1bd5fa5d59bf20cb0df/docs/medidas_docker/Dockerfile.debian)
 
 - Ejecución de los tests: 546,5 ± 48,8 ms.
 - Arranque: 460,6 ± 24,4 ms.
@@ -56,7 +56,7 @@ Las mediciones se realizan en Docker con Bun 1.5.0 y Hyperfine
 
 ## alpine:latest
 
-[Dockerfile utilizado](https://github.com/MarceloDP023/PokeDamage/blob/6b2b8155402f9671630742dd6fc9df125fc6e3ad/docs/medidas_docker/Dockerfile.alpine)
+[Dockerfile utilizado](https://github.com/MarceloDP023/PokeDamage/blob/df4d61ba4aa62a56b644e1bd5fa5d59bf20cb0df/docs/medidas_docker/Dockerfile.alpine)
 
 - Ejecución de los tests: 532,2 ± 28,9 ms.
 - Arranque: 460,4 ± 21,1 ms.
