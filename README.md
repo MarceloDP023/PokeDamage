@@ -115,7 +115,7 @@ Para ejecutar los tests desde la raíz del proyecto:
 docker run --rm -u 1001 -t -v "$(pwd):/app/test:ro" mdp2004/pokedamage
 ```
 
-La publicación se automatiza mediante [GitHub Actions](.github/workflows/docker-publish.yml) cuando se modifica el Dockerfile o el workflow en main y semanalmente.
+La publicación se automatiza mediante [GitHub Actions](.github/workflows/docker-publish.yml) cuando se modifica el Dockerfile o el workflow en main.
 
 ## Estado del proyecto
 
